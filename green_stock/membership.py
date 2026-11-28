@@ -84,7 +84,7 @@ def month_starts(start, end=None):
     return [d.strftime("%Y-%m-%d") for d in pd.date_range(start, end, freq="MS")]
 
 
-def take_snapshot(index_name, title, date, revision_id, revision_timestamp, table):
+def take_snapshot(index_name, date, revision_id, revision_timestamp, table):
     snapshot = table.copy()
     snapshot.insert(0, "index_name", index_name)
     snapshot.insert(1, "snapshot_date", pd.to_datetime(date).date())
@@ -105,7 +105,7 @@ def collect_snapshots(index_name, title, start):
                 last_table = tidy_constituents(constituents_table(title, revision_id))
                 last_revision_id = revision_id
             snapshots.append(
-                take_snapshot(index_name, title, date, revision_id, revision_timestamp, last_table)
+                take_snapshot(index_name, date, revision_id, revision_timestamp, last_table)
             )
             print(f"{index_name} {date}: {len(last_table)} rows (revision {revision_id})")
         except Exception as error:
@@ -135,6 +135,7 @@ def main():
         print(failure)
 
     print(f"Total time: {(time.perf_counter() - start_time) / 60:.1f} minutes")
+
 
 if __name__ == "__main__":
     main()
