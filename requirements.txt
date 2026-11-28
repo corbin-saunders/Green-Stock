@@ -1,0 +1,8 @@
+pandas
+numpy
+yfinance
+sqlalchemy
+psycopg[binary]
+python-dotenv
+matplotlib
+ipykernel
