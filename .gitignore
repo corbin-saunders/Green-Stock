@@ -1,3 +1,18 @@
+# --- Project-specific ---
+
+# Local data files (raw downloads, exports). Data comes from third parties
+# with their own terms, so it is never committed.
+data/
+
+# Editor settings
+.vscode/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# --- Default Python Ignores ---
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
