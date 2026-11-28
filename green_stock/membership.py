@@ -1,5 +1,4 @@
 import io
-import re
 import time
 
 import pandas as pd
