@@ -14,6 +14,17 @@ without taking on hidden risk.
 - Test whether greener, lower-risk companies hold up on returns
 - Show it all in an interactive dashboard
 
+## Setup
+
+Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
+
+1. Clone the repo and create a virtual environment:
+   `py -3.14 -m venv .venv`
+2. Activate it and install the packages:
+   `pip install -r requirements.txt`
+3. Copy `.env.example` to `.env` and set `DATABASE_URL` to any PostgreSQL
+   database (local install, Docker, or a free hosted one such as Neon).
+
 ## Status
 
 Stage 1 of 7 (data foundation) in progress.
