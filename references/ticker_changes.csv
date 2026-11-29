@@ -35,7 +35,7 @@ Renewables Infrastructure Group,The Renewables Infrastructure Group,TRIG,TRIG,20
 Rio Tinto Group,Rio Tinto,RIO,RIO,2020-04-01,Wikipedia name change - ticker unchanged,,,
 Rolls-Royce Group,Rolls-Royce Holdings,RR,RR,2016-03-01,Wikipedia name change - ticker unchanged,,,
 Serco Group,Serco,SRP,SRP,2015-04-01,Wikipedia name change - ticker unchanged,,,
-The Royal Bank of Scotland,The Royal Bank of Scotland Group,RBS,RBS,2018-01-01,Wikipedia name change - ticker unchanged,,,
+The Royal Bank of Scotland,The Royal Bank of Scotland Group,RBS,RBS,2018-01-01,Wikipedia name change - ticker unchanged,,,natwest
 Weir Group,Weir,WEIR,WEIR,2026-09-01,Wikipedia name change - ticker unchanged,,,
 SDCL Energy Efficiency Income Trust,SDCL Efficiency Income Trust,SEIT,SEIT,2026-08-01,Wikipedia name change - ticker unchanged,,,
 UK Commercial Property Trust,UK Commercial Property REIT,UKCM,UKCM,2023-05-01,Wikipedia name change - ticker unchanged,,,
@@ -87,3 +87,10 @@ Alliance Trust,Alliance Witan,ATST,ALW,2024-10-10,https://www.alliancewitan.com/
 Carnival plc,Carnival Corporation & plc,CCL,CCL,2015-01-01,Correction - Wikipedia showed NYSE ADS ticker CUK; LSE ticker is CCL per https://carnivalcorporationplc.gcs-web.com/investor-services/investor-faqs,,,
 TUI Travel,TUI Group,TT,TUI,2014-12-17,Merger with TUI AG completed and TUI Travel delisted 17 Dec 2014; Wikipedia lagged - https://en.wikipedia.org/wiki/TUI_Travel,,,tui
 TUI Group,TUI,TUI,TUI,2016-03-01,Wikipedia wording change only - ticker unchanged; date approximate,,,tui
+Bovis Homes Group,Vistry Group,BVS,VTY,2020-01-06,https://www.investegate.co.uk/announcement/rns/vistry-group--vty/change-of-name/66823,,,
+GVC Holdings,Entain,GVC,ENT,2020-12-10,https://www.investegate.co.uk/announcement/rns/entain--ent/entain-marks-its-first-day/6308596,,,
+National Express Group,Mobico Group,NEX,MCG,2023-06-21,https://www.lse.co.uk/rns/change-of-name-sjnb35betrylpon.html,,,
+Paddy Power Betfair,Flutter Entertainment,PPB,FLTR,2019-05-28,https://www.lse.co.uk/rns/change-of-name-92f26zo06nat0mr.html,,,
+Polypipe,Genuit Group,PLP,GEN,2021-04-07,https://www.lse.co.uk/rns/change-of-name-gwcdr0tispn8cv6.html,,,
+Redde Northgate,Zigup,REDD,ZIG,2024-05-23,https://www.lse.co.uk/rns/REDD/change-of-name-uhkc6ctu98973pq.html,,,
+Royal Bank of Scotland Group,NatWest Group,RBS,NWG,2020-07-23,https://www.edinburghnews.scotsman.com/business/historic-and-symbolic-day-as-rbs-ditches-royal-bank-of-scotland-group-name-2919698,,,natwest
