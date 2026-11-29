@@ -8,12 +8,6 @@ from green_stock.config import PROJECT_ROOT
 TICKER_CHANGES_PATH = PROJECT_ROOT / "references" / "ticker_changes.csv"
 
 
-def protected_companies(path=TICKER_CHANGES_PATH):
-    changes = pd.read_csv(path)
-    ids = changes["company_id"].fillna(changes["new_company"].map(name_key))
-    return set(ids)
-
-
 def normalise_ticker(ticker):
     ticker = str(ticker).strip().upper()
     if ticker.endswith(".L"):
@@ -73,6 +67,12 @@ def apply_ticker_changes(snapshots, path=TICKER_CHANGES_PATH):
         result.loc[is_company & ~before_change, "ticker_clean"] = normalise_ticker(change.new_ticker)
 
     return result
+
+
+def protected_companies(path=TICKER_CHANGES_PATH):
+    changes = pd.read_csv(path)
+    ids = changes["company_id"].fillna(changes["new_company"].map(name_key))
+    return set(ids)
 
 
 def apply_latest_ticker(snapshots, protected):
