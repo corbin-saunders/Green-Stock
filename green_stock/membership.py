@@ -35,12 +35,13 @@ def tidy_constituents(table):
     for col in ["company", "ticker"]:
         tidy[col] = (
             tidy[col]
-            .astype(str)
+            .astype("string")
             .str.replace(r"\[.*?\]", "", regex=True)
             .str.strip()
+            .replace({"": pd.NA, "nan": pd.NA})
         )
 
-    tidy = tidy[(tidy["ticker"] != "") & (tidy["ticker"].str.lower() != "nan")]
+    tidy = tidy[tidy["company"].notna()]
     return tidy.reset_index(drop=True)
 
 

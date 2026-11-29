@@ -9,6 +9,8 @@ TICKER_CHANGES_PATH = PROJECT_ROOT / "references" / "ticker_changes.csv"
 
 
 def normalise_ticker(ticker):
+    if pd.isna(ticker):
+        return None
     ticker = str(ticker).strip().upper()
     if ticker.endswith(".L"):
         ticker = ticker[:-2]
@@ -30,7 +32,8 @@ def load_raw_snapshots():
 
 
 def add_normalised_columns(raw):
-    snapshots = raw.copy()
+    has_company = raw["company"].notna() & (raw["company"].astype("string").str.strip() != "")
+    snapshots = raw[has_company].copy()
     snapshots["ticker_norm"] = snapshots["ticker"].map(normalise_ticker)
     snapshots["name_key"] = snapshots["company"].map(name_key)
     return snapshots
