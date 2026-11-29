@@ -2,58 +2,23 @@ import io
 import time
 
 import pandas as pd
-import requests
+import sqlalchemy as sa
 
-from green_stock.config import USER_AGENT
 from green_stock.db import get_engine
-
-
-API_URL = "https://en.wikipedia.org/w/api.php"
-REST_URL = "https://en.wikipedia.org/api/rest_v1/page/html"
-
-session = requests.Session()
-session.headers["User-Agent"] = USER_AGENT
+from green_stock.wikipedia import revision_before, revision_html
 
 TICKER_KEYWORDS = ("ticker", "epic")
 
-
-def polite_get(url, params=None, max_retries=4):
-    for attempt in range(max_retries):
-        response = session.get(url, params=params, timeout=60)
-        if response.status_code == 429:
-            wait = int(response.headers.get("Retry-After", 20)) + 5
-            print(f"Rate limited, waiting {wait}s (attempt {attempt + 1})")
-            time.sleep(wait)
-            continue
-        response.raise_for_status()
-        return response
-    raise RuntimeError(f"Still rate limited after {max_retries} attempts: {url}")
-
-
-def revision_before(title, date):
-    params = {
-        "action": "query",
-        "prop": "revisions",
-        "titles": title,
-        "rvlimit": 1,
-        "rvstart": f"{date}T00:00:00Z",
-        "rvdir": "older",
-        "rvprop": "ids|timestamp",
-        "format": "json",
-    }
-    page = next(iter(polite_get(API_URL, params).json()["query"]["pages"].values()))
-    revision = page["revisions"][0]
-    return revision["revid"], revision["timestamp"]
+MAX_FAILURES = 11
+MIN_ROW_SHARE = 0.95
 
 
 def constituents_table(title, revision_id):
-    url = f"{REST_URL}/{title.replace(' ', '_')}/{revision_id}"
-    tables = pd.read_html(io.StringIO(polite_get(url).text))
+    tables = pd.read_html(io.StringIO(revision_html(title, revision_id)))
     for table in tables:
         if any(keyword in str(col).lower() for col in table.columns for keyword in TICKER_KEYWORDS):
             return table
     raise ValueError(f"No table with a Ticker column found in revision {revision_id}")
-
 
 def tidy_constituents(table):
     columns = {str(col).lower(): col for col in table.columns}
@@ -117,6 +82,18 @@ def collect_snapshots(index_name, title, start):
     return combined, failures
 
 
+def safe_to_save(snapshots, failures, engine):
+    if len(failures) > MAX_FAILURES:
+        return False, f"{len(failures)} failed dates (expected at most {MAX_FAILURES})"
+
+    if sa.inspect(engine).has_table("index_snapshots_raw"):
+        current = pd.read_sql("SELECT COUNT(*) AS n FROM index_snapshots_raw", engine)["n"].iloc[0]
+        if len(snapshots) < MIN_ROW_SHARE * current:
+            return False, f"only {len(snapshots)} rows, but {current} are currently saved"
+
+    return True, ""
+
+
 def main():
     start_time = time.perf_counter()
 
@@ -126,14 +103,20 @@ def main():
     ftse250, failures250 = collect_snapshots("FTSE 250", "FTSE 250 Index", "2018-01-01")
 
     snapshots = pd.concat([ftse100, ftse250], ignore_index=True)
-    snapshots.to_sql("index_snapshots_raw", get_engine(), if_exists="replace", index=False)
-
-    print(f"Saved {len(snapshots)} rows to index_snapshots_raw")
     failures = failures100 + failures250
+
     print(f"{len(failures)} failed dates")
     for failure in failures:
         print(failure)
 
+    engine = get_engine()
+    ok, reason = safe_to_save(snapshots, failures, engine)
+    if not ok:
+        print(f"NOT SAVED: {reason}")
+        return
+
+    snapshots.to_sql("index_snapshots_raw", engine, if_exists="replace", index=False)
+    print(f"Saved {len(snapshots)} rows to index_snapshots_raw")
     print(f"Total time: {(time.perf_counter() - start_time) / 60:.1f} minutes")
 
 
