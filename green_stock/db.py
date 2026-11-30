@@ -1,7 +1,18 @@
 import sqlalchemy as sa
 
-from green_stock.config import DATABASE_URL
+from green_stock.config import DATABASE_URL, PROJECT_ROOT
 
 
 def get_engine():
     return sa.create_engine(DATABASE_URL)
+
+
+def run_sql_file(name):
+    sql = (PROJECT_ROOT / "sql" / name).read_text()
+    with get_engine().begin() as conn:
+        conn.exec_driver_sql(sql)
+
+
+if __name__ == "__main__":
+    run_sql_file("processed_tables.sql")
+    print("Tables:", sa.inspect(get_engine()).get_table_names())    
