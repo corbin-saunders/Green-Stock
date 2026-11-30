@@ -14,6 +14,24 @@ without taking on hidden risk.
 - Test whether greener, lower-risk companies hold up on returns
 - Show it all in an interactive dashboard
 
+## Status
+
+Stage 1 of 7 (data foundation) in progress. The index membership pipeline is done:
+FTSE 100 membership from October 2017 and FTSE 250 from November 2018, with
+company renames and ticker changes tracked over time. Daily prices are next.
+
+## Data sources
+
+- **Index membership** is rebuilt from the revision history of Wikipedia's
+  [FTSE 100 Index](https://en.wikipedia.org/wiki/FTSE_100_Index) and
+  [FTSE 250 Index](https://en.wikipedia.org/wiki/FTSE_250_Index) articles
+  (CC BY-SA 4.0), taking one snapshot per month.
+- **Ticker changes and renames** are in `references/ticker_changes.csv`, each
+  checked against a company announcement or news report and linked to its source.
+
+Downloaded data stays in the local `data/` folder and the database, and is never
+committed.
+
 ## Setup
 
 Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
@@ -28,9 +46,26 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 4. Create the database tables:
    `python -m green_stock.db`
 
-## Status
+## Running the pipeline
 
-Stage 1 of 7 (data foundation) in progress.
+1. Collect the monthly membership snapshots from Wikipedia (about 50 minutes,
+   with pauses to respect Wikipedia's rate limits):
+   `python -m green_stock.membership`
+2. Run `notebooks/3.0-cs-membership-processing.ipynb` to clean the snapshots,
+   check them and save the `companies`, `company_tickers` and `index_membership`
+   tables.
+
+## Project structure
+
+```
+green_stock/       Python package: Wikipedia access, membership collection,
+                   processing and database helpers
+notebooks/         Exploration and checks, numbered in order
+references/        Verified ticker changes and renames, with sources
+sql/               Database schema for the processed tables
+reports/figures/   Figures for write-ups
+data/              Local working files (not committed)
+```
 
 ## Disclaimer
 
