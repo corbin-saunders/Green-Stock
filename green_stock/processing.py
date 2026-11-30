@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 import pandas as pd
 
@@ -36,6 +37,13 @@ def name_key(name):
     return key
 
 
+def slugify(text):
+    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode()
+    text = text.lower().replace("&", " and ")
+    text = re.sub(r"[^a-z0-9]+", "-", text)
+    return text.strip("-")
+
+
 def load_raw_snapshots():
     return pd.read_sql("SELECT * FROM index_snapshots_raw", get_engine())
 
@@ -52,7 +60,11 @@ def load_ticker_changes(path=TICKER_CHANGES_PATH):
     changes = pd.read_csv(
         path, parse_dates=["effective_date", "old_name_until", "new_name_from"]
     )
-    changes["company_id"] = changes["company_id"].fillna(changes["new_company"].map(name_key))
+    changes["company_id"] = (
+        changes["company_id"]
+        .fillna(changes["new_company"].map(name_key))
+        .map(slugify)
+    )
     return changes
 
 
@@ -69,7 +81,7 @@ def check_ticker_chains(changes):
 
 def match_companies(snapshots, changes):
     result = snapshots.copy()
-    result["company_key"] = result["name_key"]
+    result["company_id"] = result["name_key"].map(slugify)
     dates = pd.to_datetime(result["snapshot_date"])
 
     for change in changes.itertuples():
@@ -81,7 +93,7 @@ def match_companies(snapshots, changes):
         if pd.notna(change.new_name_from):
             new_match &= dates >= change.new_name_from
 
-        result.loc[old_match | new_match, "company_key"] = change.company_id
+        result.loc[old_match | new_match, "company_id"] = change.company_id
 
     return result
 
@@ -112,7 +124,7 @@ def apply_ticker_timeline(snapshots, changes):
     dates = pd.to_datetime(result["snapshot_date"])
 
     for company_id, steps in ticker_timeline(changes).groupby("company_id"):
-        is_company = result["company_key"] == company_id
+        is_company = result["company_id"] == company_id
         for step in steps.itertuples():
             result.loc[is_company & (dates >= step.from_date), "ticker_clean"] = step.ticker
 
@@ -130,14 +142,14 @@ def apply_latest_ticker(snapshots, protected):
     result["ticker_flag"] = ""
     dates = pd.to_datetime(result["snapshot_date"])
 
-    latest_date = dates.groupby(result["company_key"]).transform("max")
+    latest_date = dates.groupby(result["company_id"]).transform("max")
     on_latest = dates == latest_date
-    latest = result[on_latest].groupby("company_key")["ticker_clean"]
+    latest = result[on_latest].groupby("company_id")["ticker_clean"]
 
-    result["latest_ticker"] = result["company_key"].map(latest.first())
-    ambiguous = result["company_key"].map(latest.nunique()) > 1
+    result["latest_ticker"] = result["company_id"].map(latest.first())
+    ambiguous = result["company_id"].map(latest.nunique()) > 1
 
-    unprotected = ~result["company_key"].isin(protected)
+    unprotected = ~result["company_id"].isin(protected)
     differs = result["ticker_clean"] != result["latest_ticker"]
     fix = unprotected & differs & ~ambiguous
     review = unprotected & ambiguous
@@ -149,7 +161,7 @@ def apply_latest_ticker(snapshots, protected):
 
 
 def build_membership_periods(cleaned, max_gap=2):
-    rows = cleaned[["company_key", "index_name", "snapshot_date"]].copy()
+    rows = cleaned[["company_id", "index_name", "snapshot_date"]].copy()
     rows["snapshot_date"] = pd.to_datetime(rows["snapshot_date"])
 
     unknown = set(rows["index_name"]) - set(RELIABLE_FROM)
@@ -165,9 +177,9 @@ def build_membership_periods(cleaned, max_gap=2):
     index_dates["step"] = index_dates.groupby("index_name").cumcount()
 
     rows = rows.merge(index_dates, on=["index_name", "snapshot_date"])
-    rows = rows.sort_values(["company_key", "index_name", "step"])
+    rows = rows.sort_values(["company_id", "index_name", "step"])
 
-    by_stay = rows.groupby(["company_key", "index_name"])
+    by_stay = rows.groupby(["company_id", "index_name"])
     rows["prev_date"] = by_stay["snapshot_date"].shift()
     missed = by_stay["step"].diff() - 1
 
@@ -177,7 +189,7 @@ def build_membership_periods(cleaned, max_gap=2):
     for i in rows.index[filled]:
         row = rows.loc[i]
         elsewhere = rows[
-            (rows["company_key"] == row["company_key"])
+            (rows["company_id"] == row["company_id"])
             & (rows["snapshot_date"] > row["prev_date"])
             & (rows["snapshot_date"] < row["snapshot_date"])
         ]
@@ -189,7 +201,7 @@ def build_membership_periods(cleaned, max_gap=2):
     rows["filled"] = filled
 
     periods = rows.groupby("period").agg(
-        company_key=("company_key", "first"),
+        company_id=("company_id", "first"),
         index_name=("index_name", "first"),
         first_seen=("snapshot_date", "min"),
         last_seen=("snapshot_date", "max"),
@@ -202,7 +214,7 @@ def build_membership_periods(cleaned, max_gap=2):
     periods["before_data"] = periods["first_seen"] == periods["index_name"].map(index_first)
     periods["ongoing"] = periods["last_seen"] == periods["index_name"].map(index_last)
 
-    return periods.sort_values(["company_key", "first_seen"]).reset_index(drop=True)
+    return periods.sort_values(["company_id", "first_seen"]).reset_index(drop=True)
 
 
 def review_dates(start, end):
