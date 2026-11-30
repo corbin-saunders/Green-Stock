@@ -17,6 +17,11 @@ RELIABLE_FROM = {
     "FTSE 250": pd.Timestamp("2018-11-01"),
 }
 
+MEMBERSHIP_COLUMNS = [
+    "company_id", "index_name", "start_date", "start_basis", "end_date", "end_basis",
+    "first_seen", "last_seen", "snapshots_seen", "gap_filled",
+]
+
 
 def normalise_ticker(ticker):
     if pd.isna(ticker):
@@ -279,3 +284,70 @@ def add_period_dates(periods, cleaned):
     result["end_date"] = end_date
     result["end_basis"] = end_basis
     return result
+
+
+def build_company_tables(cleaned, membership, changes):
+    members = set(membership["company_id"])
+    rows = cleaned[cleaned["company_id"].isin(members)].copy()
+    rows["snapshot_date"] = pd.to_datetime(rows["snapshot_date"])
+
+    latest = rows.sort_values("snapshot_date").groupby("company_id").last()
+    companies = pd.DataFrame({"company_id": latest.index, "name": latest["company"].values})
+
+    timeline = ticker_timeline(changes)
+    timeline = timeline[timeline["company_id"].isin(members)].copy()
+    repeat = timeline.groupby("company_id")["ticker"].shift() == timeline["ticker"]
+    timeline = timeline[~repeat].copy()
+    timeline["valid_to"] = timeline.groupby("company_id")["from_date"].shift(-1)
+    timeline["valid_from"] = timeline["from_date"].where(timeline["from_date"] != pd.Timestamp.min)
+
+    others = rows[~rows["company_id"].isin(timeline["company_id"])]
+    single = others.groupby("company_id")["ticker_clean"].first().reset_index()
+    single = single.rename(columns={"ticker_clean": "ticker"})
+    single["valid_from"] = pd.NaT
+    single["valid_to"] = pd.NaT
+
+    columns = ["company_id", "ticker", "valid_from", "valid_to"]
+    tickers = pd.concat([timeline[columns], single[columns]], ignore_index=True)
+    return companies, tickers
+
+
+def check_processed(companies, tickers, membership):
+    problems = []
+    ids = set(companies["company_id"])
+
+    if not set(membership["company_id"]) <= ids:
+        problems.append("membership mentions companies missing from companies")
+    if set(tickers["company_id"]) != ids:
+        problems.append("not every company has tickers (or tickers mention unknown companies)")
+
+    current = tickers[tickers["valid_to"].isna()].groupby("company_id").size()
+    if len(current) != len(ids) or (current != 1).any():
+        problems.append("not every company has exactly one current ticker")
+
+    ordered = tickers.sort_values(["company_id", "valid_from"], na_position="first")
+    next_from = ordered.groupby("company_id")["valid_from"].shift(-1)
+    if (next_from.notna() & (next_from != ordered["valid_to"])).any():
+        problems.append("ticker ranges have gaps or overlaps")
+
+    ordered = membership.sort_values(["company_id", "start_date"])
+    next_start = ordered.groupby("company_id")["start_date"].shift(-1)
+    end = ordered["end_date"].fillna(pd.Timestamp.max)
+    if (next_start < end).any():
+        problems.append("membership periods overlap")
+
+    return problems
+
+
+def save_processed(companies, tickers, membership):
+    problems = check_processed(companies, tickers, membership)
+    if problems:
+        raise ValueError("Not saved: " + "; ".join(problems))
+
+    with get_engine().begin() as conn:
+        conn.exec_driver_sql("DELETE FROM index_membership")
+        conn.exec_driver_sql("DELETE FROM company_tickers")
+        conn.exec_driver_sql("DELETE FROM companies")
+        companies.to_sql("companies", conn, if_exists="append", index=False)
+        tickers.to_sql("company_tickers", conn, if_exists="append", index=False)
+        membership[MEMBERSHIP_COLUMNS].to_sql("index_membership", conn, if_exists="append", index=False)
