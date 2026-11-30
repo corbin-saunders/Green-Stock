@@ -20,6 +20,7 @@ def constituents_table(title, revision_id):
             return table
     raise ValueError(f"No table with a Ticker column found in revision {revision_id}")
 
+
 def tidy_constituents(table):
     columns = {str(col).lower(): col for col in table.columns}
 

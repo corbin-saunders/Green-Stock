@@ -137,3 +137,55 @@ def apply_latest_ticker(snapshots, protected):
     result.loc[fix, "ticker_flag"] = "latest_applied"
     result.loc[review, "ticker_flag"] = "needs_review"
     return result.drop(columns="latest_ticker")
+
+
+def build_membership_periods(cleaned, max_gap=2):
+    rows = cleaned[["company_key", "index_name", "snapshot_date"]].copy()
+    rows["snapshot_date"] = pd.to_datetime(rows["snapshot_date"])
+
+    index_dates = (
+        rows[["index_name", "snapshot_date"]]
+        .drop_duplicates()
+        .sort_values(["index_name", "snapshot_date"])
+    )
+    index_dates["step"] = index_dates.groupby("index_name").cumcount()
+
+    rows = rows.merge(index_dates, on=["index_name", "snapshot_date"])
+    rows = rows.sort_values(["company_key", "index_name", "step"])
+
+    by_stay = rows.groupby(["company_key", "index_name"])
+    rows["prev_date"] = by_stay["snapshot_date"].shift()
+    missed = by_stay["step"].diff() - 1
+
+    gap = missed >= 1
+    filled = (gap & (missed <= max_gap)).copy()
+
+    for i in rows.index[filled]:
+        row = rows.loc[i]
+        elsewhere = rows[
+            (rows["company_key"] == row["company_key"])
+            & (rows["snapshot_date"] > row["prev_date"])
+            & (rows["snapshot_date"] < row["snapshot_date"])
+        ]
+        if len(elsewhere) > 0:
+            filled.loc[i] = False
+
+    new_period = rows["prev_date"].isna() | (gap & ~filled)
+    rows["period"] = new_period.cumsum()
+    rows["filled"] = filled
+
+    periods = rows.groupby("period").agg(
+        company_key=("company_key", "first"),
+        index_name=("index_name", "first"),
+        first_seen=("snapshot_date", "min"),
+        last_seen=("snapshot_date", "max"),
+        snapshots_seen=("step", "size"),
+        gap_filled=("filled", "any"),
+    )
+
+    index_first = index_dates.groupby("index_name")["snapshot_date"].min()
+    index_last = index_dates.groupby("index_name")["snapshot_date"].max()
+    periods["before_data"] = periods["first_seen"] == periods["index_name"].map(index_first)
+    periods["ongoing"] = periods["last_seen"] == periods["index_name"].map(index_last)
+
+    return periods.sort_values(["company_key", "first_seen"]).reset_index(drop=True)
