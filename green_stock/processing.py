@@ -203,3 +203,67 @@ def build_membership_periods(cleaned, max_gap=2):
     periods["ongoing"] = periods["last_seen"] == periods["index_name"].map(index_last)
 
     return periods.sort_values(["company_key", "first_seen"]).reset_index(drop=True)
+
+
+def review_dates(start, end):
+    dates = []
+    for month in pd.date_range(start, end, freq="QS-MAR"):
+        fridays = pd.date_range(month, month + pd.offsets.MonthEnd(0), freq="W-FRI")
+        dates.append(fridays[2] + pd.Timedelta(days=3))
+    return pd.DatetimeIndex(dates)
+
+
+def index_snapshot_dates(cleaned):
+    dates = cleaned[["index_name", "snapshot_date"]].drop_duplicates().copy()
+    dates["snapshot_date"] = pd.to_datetime(dates["snapshot_date"])
+    dates = dates[dates["snapshot_date"] >= dates["index_name"].map(RELIABLE_FROM)]
+    return {
+        name: pd.DatetimeIndex(sorted(group["snapshot_date"]))
+        for name, group in dates.groupby("index_name")
+    }
+
+
+def add_period_dates(periods, cleaned):
+    calendars = index_snapshot_dates(cleaned)
+    first = min(snaps[0] for snaps in calendars.values())
+    last = max(snaps[-1] for snaps in calendars.values())
+    reviews = review_dates(first - pd.DateOffset(months=3), last + pd.DateOffset(months=3))
+
+    start_date, start_basis, end_date, end_basis = [], [], [], []
+
+    for period in periods.itertuples():
+        snaps = calendars[period.index_name]
+        first_pos = snaps.get_loc(period.first_seen)
+        last_pos = snaps.get_loc(period.last_seen)
+
+        if first_pos == 0:
+            start_date.append(period.first_seen)
+            start_basis.append("before_data")
+        else:
+            window = reviews[(reviews > snaps[first_pos - 1]) & (reviews <= period.first_seen)]
+            if len(window) > 0:
+                start_date.append(window[-1])
+                start_basis.append("review")
+            else:
+                start_date.append(period.first_seen)
+                start_basis.append("snapshot")
+
+        if last_pos == len(snaps) - 1:
+            end_date.append(pd.NaT)
+            end_basis.append("ongoing")
+        else:
+            next_snap = snaps[last_pos + 1]
+            window = reviews[(reviews > period.last_seen) & (reviews <= next_snap)]
+            if len(window) > 0:
+                end_date.append(window[-1])
+                end_basis.append("review")
+            else:
+                end_date.append(next_snap)
+                end_basis.append("snapshot")
+
+    result = periods.copy()
+    result["start_date"] = start_date
+    result["start_basis"] = start_basis
+    result["end_date"] = end_date
+    result["end_basis"] = end_basis
+    return result
