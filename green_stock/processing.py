@@ -7,6 +7,15 @@ from green_stock.config import PROJECT_ROOT
 
 TICKER_CHANGES_PATH = PROJECT_ROOT / "references" / "ticker_changes.csv"
 
+# Wikipedia's FTSE 100 table was not kept up to date before October 2017: it had no
+# changes from Feb 2015 to Jan 2016 or from Jun 2016 to Jun 2017, then large catch-up
+# edits (Feb-Mar 2016, Jul-Sep 2017). Membership is only built from these dates.
+# The FTSE 250 table starts in November 2018.
+RELIABLE_FROM = {
+    "FTSE 100": pd.Timestamp("2017-10-01"),
+    "FTSE 250": pd.Timestamp("2018-11-01"),
+}
+
 
 def normalise_ticker(ticker):
     if pd.isna(ticker):
@@ -142,6 +151,11 @@ def apply_latest_ticker(snapshots, protected):
 def build_membership_periods(cleaned, max_gap=2):
     rows = cleaned[["company_key", "index_name", "snapshot_date"]].copy()
     rows["snapshot_date"] = pd.to_datetime(rows["snapshot_date"])
+
+    unknown = set(rows["index_name"]) - set(RELIABLE_FROM)
+    if unknown:
+        raise ValueError(f"No RELIABLE_FROM date for: {unknown}")
+    rows = rows[rows["snapshot_date"] >= rows["index_name"].map(RELIABLE_FROM)]
 
     index_dates = (
         rows[["index_name", "snapshot_date"]]
