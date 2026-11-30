@@ -8,6 +8,8 @@ from green_stock.config import PROJECT_ROOT
 
 TICKER_CHANGES_PATH = PROJECT_ROOT / "references" / "ticker_changes.csv"
 
+NAME_ALIASES_PATH = PROJECT_ROOT / "references" / "name_aliases.csv"
+
 # Wikipedia's FTSE 100 table was not kept up to date before October 2017: it had no
 # changes from Feb 2015 to Jan 2016 or from Jun 2016 to Jun 2017, then large catch-up
 # edits (Feb-Mar 2016, Jul-Sep 2017). Membership is only built from these dates.
@@ -73,6 +75,11 @@ def load_ticker_changes(path=TICKER_CHANGES_PATH):
     return changes
 
 
+def load_name_aliases(path=NAME_ALIASES_PATH):
+    aliases = pd.read_csv(path)
+    return dict(zip(aliases["name"].map(name_key), aliases["company_id"]))
+
+
 def protected_companies(path=TICKER_CHANGES_PATH):
     return set(load_ticker_changes(path)["company_id"])
 
@@ -84,9 +91,11 @@ def check_ticker_chains(changes):
     return ordered[broken]
 
 
-def match_companies(snapshots, changes):
+def match_companies(snapshots, changes, aliases):
     result = snapshots.copy()
     result["company_id"] = result["name_key"].map(slugify)
+    alias_ids = result["name_key"].map(aliases)
+    result["company_id"] = alias_ids.fillna(result["company_id"])
     dates = pd.to_datetime(result["snapshot_date"])
 
     for change in changes.itertuples():
@@ -136,9 +145,10 @@ def apply_ticker_timeline(snapshots, changes):
     return result
 
 
-def apply_ticker_changes(snapshots, path=TICKER_CHANGES_PATH):
+def apply_ticker_changes(snapshots, path=TICKER_CHANGES_PATH, aliases_path=NAME_ALIASES_PATH):
     changes = load_ticker_changes(path)
-    companies = match_companies(snapshots, changes)
+    aliases = load_name_aliases(aliases_path)
+    companies = match_companies(snapshots, changes, aliases)
     return apply_ticker_timeline(companies, changes)
 
 
@@ -335,6 +345,15 @@ def check_processed(companies, tickers, membership):
     end = ordered["end_date"].fillna(pd.Timestamp.max)
     if (next_start < end).any():
         problems.append("membership periods overlap")
+
+    pairs = tickers.merge(tickers, on="ticker")
+    pairs = pairs[pairs["company_id_x"] < pairs["company_id_y"]]
+    start_x = pairs["valid_from_x"].fillna(pd.Timestamp.min)
+    end_x = pairs["valid_to_x"].fillna(pd.Timestamp.max)
+    start_y = pairs["valid_from_y"].fillna(pd.Timestamp.min)
+    end_y = pairs["valid_to_y"].fillna(pd.Timestamp.max)
+    if ((start_x < end_y) & (start_y < end_x)).any():
+        problems.append("two companies hold the same ticker at the same time")
 
     return problems
 
