@@ -15,4 +15,4 @@ def run_sql_file(name):
 
 if __name__ == "__main__":
     run_sql_file("processed_tables.sql")
-    print("Tables:", sa.inspect(get_engine()).get_table_names())    
+    print("Tables:", sa.inspect(get_engine()).get_table_names())

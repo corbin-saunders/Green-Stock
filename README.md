@@ -25,7 +25,7 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
    `pip install -e .`
 3. Copy `.env.example` to `.env` and set `DATABASE_URL` to any PostgreSQL
    database (local install, Docker, or a free hosted one such as Neon).
-4. Create the database tables: 
+4. Create the database tables:
    `python -m green_stock.db`
 
 ## Status
