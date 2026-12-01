@@ -16,9 +16,14 @@ without taking on hidden risk.
 
 ## Status
 
-Stage 1 of 7 (data foundation) in progress. The index membership pipeline is done:
-FTSE 100 membership from October 2017 and FTSE 250 from November 2018, with
-company renames and ticker changes tracked over time. Daily prices are next.
+Stage 1 of 7 (data foundation) in progress. Index membership and daily prices are
+done: FTSE 100 membership from October 2017 and FTSE 250 from November 2018, with
+company renames and ticker changes tracked over time, and cleaned daily prices for
+every member company still listed. Daily returns are next.
+
+Price coverage of index membership rises from 67–77% in the earliest years to over
+97% in 2026. The gaps are companies later taken over or delisted, which free price
+sources no longer carry, so early-year backtest results will carry survivorship bias.
 
 ## Data sources
 
@@ -26,8 +31,13 @@ company renames and ticker changes tracked over time. Daily prices are next.
   [FTSE 100 Index](https://en.wikipedia.org/wiki/FTSE_100_Index) and
   [FTSE 250 Index](https://en.wikipedia.org/wiki/FTSE_250_Index) articles
   (CC BY-SA 4.0), taking one snapshot per month.
-- **Ticker changes and renames** are in `references/ticker_changes.csv`, each
-  checked against a company announcement or news report and linked to its source.
+- **Daily prices** come from Yahoo Finance through
+  [yfinance](https://github.com/ranaroussi/yfinance). Yahoo's data is for personal
+  use, so prices are used for analysis only and never published or committed.
+- **Corrections** are in `references/`, each checked against a company announcement
+  or news report and linked to its source: ticker changes and renames
+  (`ticker_changes.csv`), Wikipedia name variants (`name_aliases.csv`) and returns
+  distorted by corporate actions Yahoo did not adjust for (`excluded_returns.csv`).
 
 Downloaded data stays in the local `data/` folder and the database, and is never
 committed.
@@ -54,15 +64,19 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 2. Run `notebooks/3.0-cs-membership-processing.ipynb` to clean the snapshots,
    check them and save the `companies`, `company_tickers` and `index_membership`
    tables.
+3. Run `notebooks/5.0-cs-price-processing.ipynb` to download daily prices (about
+   3 minutes), clean and check them, save the `prices` and `index_prices` tables
+   and report price coverage.
 
 ## Project structure
 
 ```
 green_stock/       Python package: Wikipedia access, membership collection,
-                   processing and database helpers
+                   processing, prices and database helpers
 notebooks/         Exploration and checks, numbered in order
-references/        Verified ticker changes and renames, with sources
-sql/               Database schema for the processed tables
+references/        Verified corrections (renames, name variants, excluded
+                   returns), with sources
+sql/               Database schema for the processed and price tables
 reports/figures/   Figures for write-ups
 data/              Local working files (not committed)
 ```
