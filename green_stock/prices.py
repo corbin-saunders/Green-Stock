@@ -117,3 +117,21 @@ def fix_unit_jumps(stocks, low=95, high=105):
     for column in ["open", "high", "low", "close"]:
         stocks[column] = stocks[column] * scale
     return stocks
+
+
+def save_prices(stocks, indices, engine=None):
+    problems = check_prices(stocks, indices)
+    if problems:
+        raise ValueError("Not saved: " + "; ".join(problems))
+
+    engine = engine or get_engine()
+    with engine.begin() as conn:
+        known = set(pd.read_sql("SELECT company_id FROM companies", conn)["company_id"])
+        unknown = set(stocks["company_id"]) - known
+        if unknown:
+            raise ValueError(f"Not saved: {len(unknown)} company_ids not in companies")
+
+        conn.exec_driver_sql("DELETE FROM prices")
+        conn.exec_driver_sql("DELETE FROM index_prices")
+        stocks.to_sql("prices", conn, if_exists="append", index=False, chunksize=10_000)
+        indices.to_sql("index_prices", conn, if_exists="append", index=False, chunksize=10_000)
