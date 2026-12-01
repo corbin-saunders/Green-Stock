@@ -7,6 +7,7 @@ import yfinance as yf
 
 from green_stock.config import PROJECT_ROOT
 from green_stock.db import get_engine
+from green_stock.processing import RELIABLE_FROM
 
 RAW_PRICES_DIR = PROJECT_ROOT / "data" / "raw" / "prices"
 START_DATE = "2015-01-01"
@@ -135,3 +136,18 @@ def save_prices(stocks, indices, engine=None):
         conn.exec_driver_sql("DELETE FROM index_prices")
         stocks.to_sql("prices", conn, if_exists="append", index=False, chunksize=10_000)
         indices.to_sql("index_prices", conn, if_exists="append", index=False, chunksize=10_000)
+
+
+def membership_days(membership, indices):
+    calendar = indices[["index_name", "date"]].assign(date=lambda df: pd.to_datetime(df["date"]))
+    days = membership.merge(calendar, on="index_name")
+    start = days["start_date"].fillna(days["index_name"].map(RELIABLE_FROM))
+    end = days["end_date"].fillna(pd.Timestamp("2100-01-01"))
+    return days.loc[(days["date"] >= start) & (days["date"] < end), ["company_id", "index_name", "date"]]
+
+
+def add_price_flag(days, stocks):
+    priced = stocks[["company_id", "date"]].assign(date=lambda df: pd.to_datetime(df["date"]))
+    flagged = days.merge(priced, on=["company_id", "date"], how="left", indicator=True)
+    flagged["has_price"] = flagged["_merge"] == "both"
+    return flagged.drop(columns="_merge")
