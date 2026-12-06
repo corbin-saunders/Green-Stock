@@ -19,7 +19,7 @@ without taking on hidden risk.
 Stage 1 (data foundation) is done: FTSE 100 membership from October 2017 and FTSE 250
 from November 2018, with company renames and ticker changes tracked over time, cleaned
 daily prices and daily returns. Volatility forecasting is done; VaR and Expected
-Shortfall are next.
+Shortfall are next. Volatility forecasting and VaR/ES are done; the green score is next.
 
 Price coverage of index membership rises from 67–77% in the earliest years to over
 97% in 2026. The gaps are companies later taken over or delisted, which free price
@@ -34,6 +34,13 @@ including EWMA, in every year and in both calm and stressed markets (Diebold–M
 p < 0.001; the only model in the 90% Model Confidence Set). LightGBM alone did well in
 calm markets but worse than EWMA in the 2020 crash, while GJR-GARCH reacted quickly;
 averaging them kept the strengths of both.
+
+The combined volatility forecast was turned into one-day VaR and Expected Shortfall
+and backtested from 2020. The industry-standard RiskMetrics VaR (EWMA with a Normal
+distribution) breached its 99% level on 2.1% of days and failed the Kupiec test for
+86% of companies. Using the combined forecast with a fat-tailed Student-t multiplier
+cut the breach rate to 0.93% (target 1%), passed for 88% of companies, and put 91% of
+company-years in the Basel green zone with none in red.
 
 ## Data sources
 
