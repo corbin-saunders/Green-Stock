@@ -12,6 +12,8 @@ PLAUSIBLE_RATIO = 10
 
 FORECASTS_DIR = PROJECT_ROOT / "data" / "interim" / "forecasts"
 
+HAR_COLUMNS = ["rv_d", "rv_w", "rv_m"]
+
 
 def evaluation_sample(returns, members, start="2019-01-01", min_history=250):
     ordered = returns.sort_values(["company_id", "date"])
@@ -79,3 +81,56 @@ def garch_variance(returns, o=0, start="2019-01-01", min_history=250, n_jobs=-1)
     )
     forecasts = pd.concat([f for f in frames if len(f)], ignore_index=True)
     return apply_ewma_fallback(forecasts, ewma_variance(returns))
+
+
+def har_features(returns):
+    out = returns.sort_values(["company_id", "date"]).copy()
+    squared = out["log_return"] ** 2
+    by_company = squared.groupby(out["company_id"])
+    out["rv_d"] = squared
+    out["rv_w"] = by_company.transform(lambda s: s.rolling(5).mean())
+    out["rv_m"] = by_company.transform(lambda s: s.rolling(22).mean())
+    out["target"] = by_company.shift(-1)
+    out["next_date"] = out.groupby("company_id")["date"].shift(-1)
+    return out.dropna(subset=HAR_COLUMNS + ["next_date"])
+
+
+def har_company(group, start, min_history):
+    rows = []
+    refits = list(pd.date_range(start, group["next_date"].max(), freq="MS"))
+    ends = refits[1:] + [group["next_date"].max() + pd.Timedelta(days=1)]
+
+    for refit, end in zip(refits, ends):
+        train = group[group["next_date"] < refit]
+        if len(train) < min_history:
+            continue
+        X = np.column_stack([np.ones(len(train)), train[HAR_COLUMNS]])
+        coef = np.linalg.lstsq(X, train["target"], rcond=None)[0]
+
+        test = group[(group["next_date"] >= refit) & (group["next_date"] < end)]
+        predicted = coef[0] + test[HAR_COLUMNS].to_numpy() @ coef[1:]
+        rows.append(pd.DataFrame({"company_id": test["company_id"], "date": test["next_date"],
+                                  "forecast": np.where(predicted > 0, predicted, np.nan)}))
+    return rows
+
+
+def har_variance(returns, start="2019-01-01", min_history=250):
+    features = har_features(returns)
+    rows = []
+    for _, group in features.groupby("company_id"):
+        rows += har_company(group, start, min_history)
+    forecasts = pd.concat(rows, ignore_index=True)
+    return apply_ewma_fallback(forecasts, ewma_variance(returns))
+
+
+def score_models(returns, members, names):
+    scored = evaluation_sample(returns, members)
+    for name in names:
+        model = pd.read_parquet(FORECASTS_DIR / f"{name}.parquet")[["company_id", "date", "forecast"]]
+        scored = scored.merge(model.rename(columns={"forecast": name}), on=["company_id", "date"])
+    actual = scored["log_return"] ** 2
+
+    losses = pd.DataFrame({name: qlike(scored[name], actual) for name in names})
+    table = losses.groupby(scored["index_name"]).mean()
+    table.loc["All"] = losses.mean()
+    return len(scored), table
