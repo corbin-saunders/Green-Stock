@@ -18,8 +18,7 @@ without taking on hidden risk.
 
 Stage 1 (data foundation) is done: FTSE 100 membership from October 2017 and FTSE 250
 from November 2018, with company renames and ticker changes tracked over time, cleaned
-daily prices and daily returns. Volatility forecasting is done; VaR and Expected
-Shortfall are next. Volatility forecasting and VaR/ES are done; the green score is next.
+daily prices and daily returns. Volatility forecasting and VaR/ES are done; the green score is next.
 
 Price coverage of index membership rises from 67–77% in the earliest years to over
 97% in 2026. The gaps are companies later taken over or delisted, which free price
