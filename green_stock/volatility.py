@@ -1,8 +1,10 @@
 import numpy as np
 import pandas as pd
 import lightgbm as lgb
+import statsmodels.api as sm
 
 from arch import arch_model
+from arch.bootstrap import MCS
 from joblib import Parallel, delayed
 
 from green_stock.config import PROJECT_ROOT
@@ -208,3 +210,22 @@ def score_table(scored, names, actual="squared", loss="qlike"):
 def score_models(returns, members, names):
     scored = model_forecasts(returns, members, names)
     return len(scored), score_table(scored, names)
+
+
+def row_losses(scored, names, actual="squared"):
+    losses = pd.DataFrame({name: qlike(scored[name], scored[actual]) for name in names})
+    return losses.assign(date=scored["date"], index_name=scored["index_name"])
+
+
+def diebold_mariano(daily, model, benchmark):
+    diff = (daily[model] - daily[benchmark]).dropna()
+    lags = int(4 * (len(diff) / 100) ** (2 / 9))
+    fit = sm.OLS(diff.to_numpy(), np.ones(len(diff))).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    return {"model": model, "benchmark": benchmark, "mean_diff": diff.mean(),
+            "t_stat": fit.tvalues[0], "p_value": fit.pvalues[0]}
+
+
+def confidence_set(daily, names, size=0.10, seed=42):
+    mcs = MCS(daily[names], size=size, reps=1000, seed=seed)
+    mcs.compute()
+    return mcs.included, mcs.pvalues
