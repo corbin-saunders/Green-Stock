@@ -7,7 +7,7 @@ without taking on hidden risk.
 
 ## What it will do
 
-- Forecast volatility and risk (VaR and Expected Shortfall) for FTSE 100 companies,
+- Forecast volatility and risk (VaR and Expected Shortfall) for FTSE 350 companies,
   comparing GARCH with a machine learning model
 - Score companies on environmental impact within their sector, with a flag for
   possible greenwashing
@@ -16,14 +16,24 @@ without taking on hidden risk.
 
 ## Status
 
-Stage 1 of 7 (data foundation) in progress. Index membership and daily prices are
-done: FTSE 100 membership from October 2017 and FTSE 250 from November 2018, with
-company renames and ticker changes tracked over time, and cleaned daily prices for
-every member company still listed. Daily returns are next.
+Stage 1 (data foundation) is done: FTSE 100 membership from October 2017 and FTSE 250
+from November 2018, with company renames and ticker changes tracked over time, cleaned
+daily prices and daily returns. Volatility forecasting is done; VaR and Expected
+Shortfall are next.
 
 Price coverage of index membership rises from 67–77% in the earliest years to over
 97% in 2026. The gaps are companies later taken over or delisted, which free price
 sources no longer carry, so early-year backtest results will carry survivorship bias.
+
+## Results so far
+
+Next-day volatility for every FTSE 350 member was forecast out of sample from 2019 to
+2026 with five models: EWMA (the industry standard), GARCH, GJR-GARCH, HAR and a pooled
+LightGBM model. An equal-weight average of GJR-GARCH and LightGBM beat every alternative,
+including EWMA, in every year and in both calm and stressed markets (Diebold–Mariano
+p < 0.001; the only model in the 90% Model Confidence Set). LightGBM alone did well in
+calm markets but worse than EWMA in the 2020 crash, while GJR-GARCH reacted quickly;
+averaging them kept the strengths of both.
 
 ## Data sources
 
