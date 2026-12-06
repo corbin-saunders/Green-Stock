@@ -94,3 +94,6 @@ data/              Local working files (not committed)
 ## Disclaimer
 
 For educational and research purposes only. Not financial advice.
+
+FTSE®, FTSE 100 and FTSE 250 are trademarks of the London Stock Exchange Group. This
+project is not affiliated with or endorsed by LSEG or FTSE Russell.
