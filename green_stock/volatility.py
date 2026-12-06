@@ -6,7 +6,7 @@ from arch import arch_model
 from joblib import Parallel, delayed
 
 from green_stock.config import PROJECT_ROOT
-from green_stock.features import FEATURES
+from green_stock.features import FEATURES, garman_klass
 
 LAMBDA = 0.94
 
@@ -20,8 +20,8 @@ TARGET_FLOOR = 1e-8
 BASE_PARAMS = {"objective": "gamma", "learning_rate": 0.05, "subsample": 0.8,
                "subsample_freq": 1, "colsample_bytree": 0.8, "verbose": -1}
 
-LIGHTGBM_SETTINGS = {"num_leaves": 4, "min_child_samples": 20000}
-LIGHTGBM_ROUNDS = 59
+LIGHTGBM_SETTINGS = {"num_leaves": 15, "min_child_samples": 1000}
+LIGHTGBM_ROUNDS = 34
 
 
 def evaluation_sample(returns, members, start="2019-01-01", min_history=250):
@@ -170,14 +170,41 @@ def lightgbm_variance(features, returns, columns=FEATURES, start_year=2019,
     return forecasts, importance
 
 
-def score_models(returns, members, names):
+LOSSES = {"qlike": qlike, "mse": lambda forecast, actual: (forecast - actual) ** 2}
+
+
+def combine_forecasts(names, name):
+    merged = None
+    for model in names:
+        frame = pd.read_parquet(FORECASTS_DIR / f"{model}.parquet")[["company_id", "date", "forecast"]]
+        frame = frame.rename(columns={"forecast": model})
+        merged = frame if merged is None else merged.merge(frame, on=["company_id", "date"])
+    merged["forecast"] = merged[names].mean(axis=1)
+    merged[["company_id", "date", "forecast"]].to_parquet(FORECASTS_DIR / f"{name}.parquet", index=False)
+    return merged
+
+
+def model_forecasts(returns, members, names, prices=None):
     scored = evaluation_sample(returns, members)
     for name in names:
         model = pd.read_parquet(FORECASTS_DIR / f"{name}.parquet")[["company_id", "date", "forecast"]]
         scored = scored.merge(model.rename(columns={"forecast": name}), on=["company_id", "date"])
-    actual = scored["log_return"] ** 2
+    scored["squared"] = scored["log_return"] ** 2
+    if prices is not None:
+        ohlc = prices[["company_id", "date", "open", "high", "low", "close"]]
+        scored = scored.merge(ohlc, on=["company_id", "date"], how="left")
+        scored["gk"] = garman_klass(scored)
+    return scored
 
-    losses = pd.DataFrame({name: qlike(scored[name], actual) for name in names})
-    table = losses.groupby(scored["index_name"]).mean()
+
+def score_table(scored, names, actual="squared", loss="qlike"):
+    rows = scored.dropna(subset=[actual])
+    losses = pd.DataFrame({name: LOSSES[loss](rows[name], rows[actual]) for name in names})
+    table = losses.groupby(rows["index_name"]).mean()
     table.loc["All"] = losses.mean()
-    return len(scored), table
+    return table
+
+
+def score_models(returns, members, names):
+    scored = model_forecasts(returns, members, names)
+    return len(scored), score_table(scored, names)

@@ -7,6 +7,10 @@ FEATURES = [
     "volume_ratio", "mkt100_d", "mkt100_w", "mkt100_m", "mkt250_d", "mkt250_w", "mkt250_m", "ftse100",
 ]
 
+RANGE_LIMIT = 10
+
+WICK_LIMIT = 2
+
 
 def rolling_means(values, groups, prefix):
     by_group = values.groupby(groups)
@@ -14,10 +18,23 @@ def rolling_means(values, groups, prefix):
             for name, w in WINDOWS.items()}
 
 
+def valid_against_close(prices, column):
+    return (prices[column] / prices["close"]).between(1 / RANGE_LIMIT, RANGE_LIMIT)
+
+
+def valid_range(prices):
+    open_ok = prices["open"].where(valid_against_close(prices, "open"))
+    body_low = pd.concat([open_ok, prices["close"]], axis=1).min(axis=1)
+    body_high = pd.concat([open_ok, prices["close"]], axis=1).max(axis=1)
+    return (valid_against_close(prices, "open")
+            & (prices["low"] >= body_low / WICK_LIMIT) & (prices["high"] <= body_high * WICK_LIMIT))
+
+
 def garman_klass(prices):
     high_low = np.log(prices["high"] / prices["low"])
     close_open = np.log(prices["close"] / prices["open"])
-    return (0.5 * high_low**2 - (2 * np.log(2) - 1) * close_open**2).clip(lower=0)
+    gk = (0.5 * high_low**2 - (2 * np.log(2) - 1) * close_open**2).clip(lower=0)
+    return gk.where(valid_range(prices))
 
 
 def market_features(index_returns):
@@ -33,7 +50,7 @@ def market_features(index_returns):
 def build_features(prices, returns, index_returns, members):
     p = prices.sort_values(["company_id", "date"]).copy()
     previous_close = p.groupby("company_id")["close"].shift()
-    p["overnight"] = np.log(p["open"] / previous_close) ** 2
+    p["overnight"] = np.log(p["open"].where(valid_against_close(p, "open")) / previous_close) ** 2
     p["gk"] = garman_klass(p)
     p["volume_ratio"] = p["volume"] / p.groupby("company_id")["volume"].transform(
         lambda s: s.rolling(22).mean())
