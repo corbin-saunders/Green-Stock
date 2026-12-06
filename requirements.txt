@@ -9,3 +9,5 @@ ipykernel==7.4.0
 requests==2.34.2
 lxml==6.2.0
 pyarrow==26.0.1
+arch==9.0.0
+joblib==1.6.0
