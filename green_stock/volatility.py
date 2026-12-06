@@ -1,10 +1,12 @@
 import numpy as np
 import pandas as pd
+import lightgbm as lgb
 
 from arch import arch_model
 from joblib import Parallel, delayed
 
 from green_stock.config import PROJECT_ROOT
+from green_stock.features import FEATURES
 
 LAMBDA = 0.94
 
@@ -13,6 +15,13 @@ PLAUSIBLE_RATIO = 10
 FORECASTS_DIR = PROJECT_ROOT / "data" / "interim" / "forecasts"
 
 HAR_COLUMNS = ["rv_d", "rv_w", "rv_m"]
+
+TARGET_FLOOR = 1e-8
+BASE_PARAMS = {"objective": "gamma", "learning_rate": 0.05, "subsample": 0.8,
+               "subsample_freq": 1, "colsample_bytree": 0.8, "verbose": -1}
+
+LIGHTGBM_SETTINGS = {"num_leaves": 4, "min_child_samples": 20000}
+LIGHTGBM_ROUNDS = 59
 
 
 def evaluation_sample(returns, members, start="2019-01-01", min_history=250):
@@ -121,6 +130,44 @@ def har_variance(returns, start="2019-01-01", min_history=250):
         rows += har_company(group, start, min_history)
     forecasts = pd.concat(rows, ignore_index=True)
     return apply_ewma_fallback(forecasts, ewma_variance(returns))
+
+
+def lightgbm_data(rows, columns=FEATURES):
+    return lgb.Dataset(rows[columns], rows["target"].clip(lower=TARGET_FLOOR))
+
+
+def tune_lightgbm(features, grid, columns=FEATURES, train_end="2018-01-01", valid_end="2019-01-01"):
+    known = features[features["target"].notna()]
+    train = known[known["next_date"] < train_end]
+    valid = known[(known["next_date"] >= train_end) & (known["next_date"] < valid_end)]
+
+    results = []
+    for settings in grid:
+        model = lgb.train({**BASE_PARAMS, **settings}, lightgbm_data(train, columns), num_boost_round=2000,
+                          valid_sets=[lightgbm_data(valid, columns)],
+                          callbacks=[lgb.early_stopping(100, verbose=False)])
+        predicted = model.predict(valid[columns], num_iteration=model.best_iteration)
+        results.append({**settings, "rounds": model.best_iteration,
+                        "qlike": qlike(predicted, valid["target"]).mean()})
+    return pd.DataFrame(results).sort_values("qlike")
+
+
+def lightgbm_variance(features, returns, columns=FEATURES, start_year=2019,
+                      settings=LIGHTGBM_SETTINGS, rounds=LIGHTGBM_ROUNDS):
+    known = features[features["target"].notna()]
+    rows, importance = [], {}
+    for year in range(start_year, features["next_date"].max().year + 1):
+        refit, end = pd.Timestamp(year, 1, 1), pd.Timestamp(year + 1, 1, 1)
+        model = lgb.train({**BASE_PARAMS, **settings},
+                          lightgbm_data(known[known["next_date"] < refit], columns), num_boost_round=rounds)
+        test = features[(features["next_date"] >= refit) & (features["next_date"] < end)]
+        rows.append(pd.DataFrame({"company_id": test["company_id"], "date": test["next_date"],
+                                  "forecast": model.predict(test[columns])}))
+        importance[year] = model.feature_importance(importance_type="gain")
+
+    forecasts = apply_ewma_fallback(pd.concat(rows, ignore_index=True), ewma_variance(returns))
+    importance = pd.DataFrame(importance, index=columns)
+    return forecasts, importance
 
 
 def score_models(returns, members, names):
