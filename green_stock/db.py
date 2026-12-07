@@ -4,6 +4,8 @@ from green_stock.config import DATABASE_URL, PROJECT_ROOT
 
 
 def get_engine():
+    if DATABASE_URL is None:
+        raise ValueError("DATABASE_URL not found. Check the .env file exists in the project root.")
     return sa.create_engine(DATABASE_URL)
 
 
