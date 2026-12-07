@@ -93,5 +93,5 @@ Stages 1 (data) and 2 (risk engine, including results charts, D64) are done; see
 in `docs/decisions.md`. Stage 3 (green score) has started: source selection rules and a
 fixed 25-company sample are set (D65). All four inputs have a source: emissions intensity (D66),
 climate targets (D67), controversies (D68) and green revenue (D69); evidence in
-`docs/green-data-sources.md`. Next: the licence and FCA scope check (D21), then plan the green
-score.
+`docs/green-data-sources.md`. The licence and FCA scope check is done (D70): the site stays free and
+non-commercial, with a review in July 2027. Next: plan the green score.

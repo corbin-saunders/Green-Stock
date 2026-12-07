@@ -13,6 +13,7 @@ Checked in December 2026. Terms and coverage change, so recheck before relying o
 2. [Climate targets](#2-climate-targets) (decided, D67)
 3. [Controversies](#3-controversies) (decided, D68)
 4. [Green revenue](#4-green-revenue) (decided, D69)
+5. [Licences and FCA scope](#5-licences-and-fca-scope) (decided, D70)
 
 ## 1. Emissions intensity
 
@@ -192,3 +193,38 @@ Greggs, Ceres Power) are classified as a whole.
 - How to treat a segment that mixes eligible and other activities.
 - Whether to count the climate objectives only, or all six environmental objectives.
 - Where a company reports Taxonomy alignment, keep it as a cross-check, not an input.
+
+## 5. Licences and FCA scope
+
+**Decision:** the public site stays free and non-commercial, labelled as a portfolio demonstration,
+with a review in July 2027 (D70).
+
+### Source licences together
+
+| Source | Input | Public derived score allowed? | Condition |
+|---|---|---|---|
+| NSM annual reports | Emissions, revenue, segments | Yes, commercial use included ([Terms of Use](https://data.fca.org.uk/artefacts/NSM_Terms_of_Use.pdf)) | Links only to the NSM home page |
+| filings.xbrl.org | Revenue from 2021 | Yes ("no restrictions") | User agent, low volume |
+| Climate TRACE | Cross-check only | Yes, CC BY 4.0 | Credit |
+| SBTi | Climate targets | Non-commercial storage only | Credit and link; written permission before launch (D67) |
+| Environment Agency | Controversies | Yes, Open Government Licence v3.0 | "Contains public sector information licensed under the Open Government Licence v3.0." |
+| EU Taxonomy | Green revenue classification | Yes (Decision 2011/833/EU) | Acknowledge the source |
+
+SBTi's terms set the limit for the whole site: it must stay non-commercial. The FCA website's general
+terms ([legal](https://www.fca.org.uk/legal)) ban scrapers and bots. Filed documents fall under the
+NSM's own terms of use, so collection by hand is unaffected.
+
+### FCA scope
+
+| Test | Source | Assessment |
+|---|---|---|
+| Start date | SI 2025/1349; PS26/22 | 29 June 2028. Small-firm (revenue under £500k) application window 30 July to 31 August 2027 |
+| ESG rating or data product? | Art 63Z7; PERG 19.4.3, 19.4.5 | Single input figures are data products. A combined score with ranks or bands is a rating |
+| Likely to influence an investment? | Art 63U; PERG 19.4.10 | Probably yes: rates listed shares in a stock screener |
+| Exclusions | Arts 63V to 63Z6; PERG 19.6 | None clearly applies. 63Z1 covers journalists, academics and charities only. 63Z needs a contract |
+| By way of business? | FSMA s22; PERG 2.3.3G | A judgement on continuity, commercial element, scale and how the activity compares with other activities. Free, small and personal points to out of scope |
+
+### Open points
+
+- July 2027 review: keep as is, drop public bands and ranks, or seek advice.
+- About page: list every source and its credit line, plus the not-for-investment-decisions note.
