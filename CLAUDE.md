@@ -23,6 +23,9 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 - **Check before claiming.** Verify numbers and claims against the actual files, outputs or
   sources before stating them. Use up-to-date methods and package versions; check current
   docs when unsure.
+- **Test what calculates.** Functions that calculate results, apply date rules or match
+  records get a test in `tests/` on a small made-up table; charts, loading and download
+  code do not. `pytest` passes before every pull request (GitHub Actions also runs it).
 - **Log decisions.** When a decision is agreed, add it to `docs/decisions.md` as the next
   D-number (bold title, then the reason) and update the Status paragraph.
 
@@ -58,6 +61,7 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
   `plots.py`.
 - `notebooks/`: numbered pipeline steps, named `N.N-cs-description.ipynb`.
 - `sql/`: table definitions. `references/`: verified corrections. `reports/figures/`: charts.
+- `tests/`: pytest unit tests, one file per package module.
 - `data/` (local only): `raw/`, `interim/` (forecasts and multipliers in
   `interim/forecasts/`, summary tables for charts in `interim/results/`), `external/`.
 
