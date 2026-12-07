@@ -27,6 +27,12 @@ def polite_get(url, params=None, max_retries=4):
             time.sleep(wait)
             continue
 
+        if response.status_code >= 500:
+            wait = 10 * (attempt + 1)
+            print(f"Server error {response.status_code}, waiting {wait}s (attempt {attempt + 1})")
+            time.sleep(wait)
+            continue
+
         response.raise_for_status()
         return response
 
