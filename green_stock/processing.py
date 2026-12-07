@@ -19,6 +19,11 @@ RELIABLE_FROM = {
     "FTSE 250": pd.Timestamp("2018-11-01"),
 }
 
+# Stand-ins for a missing start or end date in overlap checks. Fixed dates fit any
+# datetime resolution, unlike pd.Timestamp.min/max, which pandas 4 will reject.
+FAR_PAST = pd.Timestamp("1900-01-01")
+FAR_FUTURE = pd.Timestamp("2100-01-01")
+
 MEMBERSHIP_COLUMNS = [
     "company_id", "index_name", "start_date", "start_basis", "end_date", "end_basis",
     "first_seen", "last_seen", "snapshots_seen", "gap_filled",
@@ -342,16 +347,16 @@ def check_processed(companies, tickers, membership):
 
     ordered = membership.sort_values(["company_id", "start_date"])
     next_start = ordered.groupby("company_id")["start_date"].shift(-1)
-    end = ordered["end_date"].fillna(pd.Timestamp.max)
+    end = ordered["end_date"].fillna(FAR_FUTURE)
     if (next_start < end).any():
         problems.append("membership periods overlap")
 
     pairs = tickers.merge(tickers, on="ticker")
     pairs = pairs[pairs["company_id_x"] < pairs["company_id_y"]]
-    start_x = pairs["valid_from_x"].fillna(pd.Timestamp.min)
-    end_x = pairs["valid_to_x"].fillna(pd.Timestamp.max)
-    start_y = pairs["valid_from_y"].fillna(pd.Timestamp.min)
-    end_y = pairs["valid_to_y"].fillna(pd.Timestamp.max)
+    start_x = pairs["valid_from_x"].fillna(FAR_PAST)
+    end_x = pairs["valid_to_x"].fillna(FAR_FUTURE)
+    start_y = pairs["valid_from_y"].fillna(FAR_PAST)
+    end_y = pairs["valid_to_y"].fillna(FAR_FUTURE)
     if ((start_x < end_y) & (start_y < end_x)).any():
         problems.append("two companies hold the same ticker at the same time")
 
