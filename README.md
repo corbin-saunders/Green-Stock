@@ -8,7 +8,7 @@ without taking on hidden risk.
 ## What it will do
 
 - Forecast volatility and risk (VaR and Expected Shortfall) for FTSE 350 companies,
-  comparing GARCH with a machine learning model
+  comparing classic GARCH-family models with machine learning
 - Score companies on environmental impact within their sector, with a flag for
   possible greenwashing
 - Test whether greener, lower-risk companies hold up on returns
@@ -18,7 +18,8 @@ without taking on hidden risk.
 
 Stage 1 (data foundation) is done: FTSE 100 membership from October 2017 and FTSE 250
 from November 2018, with company renames and ticker changes tracked over time, cleaned
-daily prices and daily returns. Volatility forecasting and VaR/ES are done; the green score is next.
+daily prices and daily returns. Volatility forecasting and VaR/ES are done; results charts
+are next, then the green score.
 
 Price coverage of index membership rises from 67–77% in the earliest years to over
 97% in 2026. The gaps are companies later taken over or delisted, which free price
@@ -88,8 +89,9 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 
 ```
 green_stock/       Python package: Wikipedia access, membership collection,
-                   processing, prices and database helpers
-notebooks/         Exploration and checks, numbered in order
+                   processing, prices, returns, features, volatility models,
+                   VaR/ES and database helpers
+notebooks/         Data checks, model development and backtests, numbered in order
 references/        Verified corrections (renames, name variants, excluded
                    returns), with sources
 sql/               Database schema for the processed and price tables

@@ -298,7 +298,7 @@ On 582,254 shared rows (2019 to 2026, FTSE 350 members), the equal-weight averag
 
 **D62. VaR and ES plan: combined volatility times a bad-day multiplier, three ways to get the multiplier, backtested per company**
 
-For every company and day from 2019: one-day VaR at 95% and 99% and ES at 97.5% (the Basel FRTB measure). VaR is the combined volatility forecast (D61) times a multiplier q, estimated three ways: Normal; Student-t with tail thickness fitted on past standardised returns; and filtered historical simulation (the empirical quantile of past returns divided by their forecast volatility, no distribution assumed). Student-t and FHS are estimated pooled across companies from past data only, refreshed monthly. Benchmark: RiskMetrics (EWMA plus Normal), the industry-standard VaR. Backtests: breach rate against target, Kupiec (unconditional coverage), Christoffersen (independence of breaches), the Basel traffic light for 99% VaR over 250 days, the ratio of actual loss on breach days to ES, and calm versus stressed days. Tests are run per company and summarised as the share passing, because breaches cluster across stocks on crash days and pooled tests would overstate certainty. Selection rule fixed in advance: the method with breach rates closest to target that passes Kupiec and Christoffersen for the most companies; if tied, the simplest. Code in green\_stock/risk.py and notebook 8.0 on branch risk.
+For every company and day from 2019: one-day VaR at 95% and 99% and ES at 97.5% (the Basel FRTB measure). VaR is the combined volatility forecast (D61) times a multiplier q, estimated three ways: Normal; Student-t with tail thickness fitted on past standardised returns; and filtered historical simulation (the empirical quantile of past returns divided by their forecast volatility, no distribution assumed). Student-t and FHS are estimated pooled across companies from past data only, refreshed monthly. Benchmark: RiskMetrics (EWMA plus Normal), the industry-standard VaR. Backtests: breach rate against target, Kupiec (unconditional coverage), Christoffersen (independence of breaches), the Basel traffic light for 99% VaR over 250 days, the ratio of actual loss on breach days to ES, and calm versus stressed days. Tests are run per company and summarised as the share passing, because breaches cluster across stocks on crash days and pooled tests would overstate certainty. Selection rule fixed in advance: the method with breach rates closest to target that passes Kupiec and Christoffersen for the most companies; if tied, the simplest. Code in green\_stock/risk.py and notebook 8.0, merged in PR #8.
 
 **D63. VaR results: Student-t multiplier on the combined forecast, chosen by the D62 rule; the industry standard fails**
 
@@ -334,7 +334,7 @@ Green score, strategy backtest, local dashboard, news and legal tracker, deploym
 ## 4. Open Questions
 
 - How much the greenwashing flag should lower the score. Decide once real data shows how many companies get flagged.
-- Data licences for a public site: yfinance prices, newer Net Zero Tracker data, and TPI data.
+- Data licences for a public site: newer Net Zero Tracker data and TPI data (yfinance prices settled by D48).
 - Mapping UK ETS sites and ASA brand names to their listed parent companies.
 - A free or cheap source of prices for delisted UK companies, to reduce survivorship bias in early backtest years (D50).
 - A look-through green score for investment funds (weighted average of their holdings' scores, with coverage shown), as a later stage.

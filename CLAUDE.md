@@ -87,5 +87,6 @@ PostgreSQL (free tier, 1 GB). Long runs should be parallel (joblib) and their re
 ## Current state and next steps
 
 Stage 1 (data) is done and merged. Stage 2 (risk engine) is merged apart from the results
-charts; see the Status in `docs/decisions.md`. Next: results charts in `green_stock/plots.py` (D64), then research
-into free environmental data sources and their terms for the green score.
+charts; see the Status in `docs/decisions.md`. Next: results charts in
+`green_stock/plots.py` (D64), then research into free environmental data sources and their
+terms for the green score.
