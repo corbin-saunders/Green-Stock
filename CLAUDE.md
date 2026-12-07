@@ -54,11 +54,12 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 ## Project layout
 
 - `green_stock/`: the package. `config.py`, `db.py`, `wikipedia.py`, `membership.py`,
-  `processing.py`, `prices.py`, `returns.py`, `features.py`, `volatility.py`, `risk.py`.
+  `processing.py`, `prices.py`, `returns.py`, `features.py`, `volatility.py`, `risk.py`,
+  `plots.py`.
 - `notebooks/`: numbered pipeline steps, named `N.N-cs-description.ipynb`.
 - `sql/`: table definitions. `references/`: verified corrections. `reports/figures/`: charts.
 - `data/` (local only): `raw/`, `interim/` (forecasts and multipliers in
-  `interim/forecasts/`), `external/`.
+  `interim/forecasts/`, summary tables for charts in `interim/results/`), `external/`.
 
 ## Running the pipeline (in order)
 
@@ -72,6 +73,8 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
    20 minutes on the laptop; run 7.0 before 7.1.
 6. Notebook 8.0: VaR and ES. Multipliers are cached in `multipliers.parquet` (about 13
    minutes to rebuild with `REBUILD = True`).
+7. `python -m green_stock.plots`: redraws the results charts from the tables 7.4 and 8.0
+   save (seconds, no database).
 
 ## Notebook format
 
@@ -86,7 +89,6 @@ PostgreSQL (free tier, 1 GB). Long runs should be parallel (joblib) and their re
 
 ## Current state and next steps
 
-Stage 1 (data) is done and merged. Stage 2 (risk engine) is merged apart from the results
-charts; see the Status in `docs/decisions.md`. Next: results charts in
-`green_stock/plots.py` (D64), then research into free environmental data sources and their
-terms for the green score.
+Stages 1 (data) and 2 (risk engine, including results charts, D64) are done; see the Status
+in `docs/decisions.md`. Next: research into free environmental data sources and their terms
+for the green score.
