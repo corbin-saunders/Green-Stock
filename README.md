@@ -1,9 +1,9 @@
 # Green-Stock
 
-A risk and sustainability screener for UK stocks. It forecasts how volatile each
-company's share price will be and scores how environmentally friendly the company
-is compared with others in its sector, so investors can find greener companies
-without taking on hidden risk.
+A risk and sustainability screener for UK stocks, built as a portfolio project. It
+forecasts how volatile each company's share price will be and scores how
+environmentally friendly the company is compared with others in its sector, to show
+how far lower risk and better environmental performance go together.
 
 ## What it will do
 
@@ -94,6 +94,15 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 3. Run `notebooks/5.0-cs-price-processing.ipynb` to download daily prices (about
    3 minutes), clean and check them, save the `prices` and `index_prices` tables
    and report price coverage.
+4. Run `notebooks/6.0-cs-daily-returns.ipynb` to check the daily returns.
+5. Run the volatility notebooks in order: `7.0` (EWMA), `7.1` (GARCH and GJR-GARCH,
+   about 20 minutes), `7.2` (HAR), `7.3` (LightGBM) and `7.4` (model comparison).
+   Forecasts are saved in `data/interim/forecasts/`.
+6. Run `notebooks/8.0-cs-var-es.ipynb` for VaR, Expected Shortfall and their
+   backtests. Tail multipliers are cached; set `REBUILD = True` to rebuild them
+   (about 13 minutes).
+7. Redraw the results charts from the summary tables saved by 7.4 and 8.0 (seconds,
+   no database queries): `python -m green_stock.plots`
 
 ## Project structure
 

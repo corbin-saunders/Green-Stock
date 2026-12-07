@@ -129,7 +129,7 @@ The badge sits beside the two green scores, and users can switch on a version of
 
 **D21. Check the FCA's ESG ratings scope guidance before launching publicly**
 
-The FCA's new regime (PS26/22) requires ESG rating providers to be authorised from 29 June 2028, so confirm a free personal project is out of scope.
+The FCA's new regime (PS26/22) requires ESG rating providers to be authorised from 29 June 2028, so confirm a free personal project is out of scope. Answered in D70: the site stays free and non-commercial, with a review in July 2027.
 
 ### Backtest
 
