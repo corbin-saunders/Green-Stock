@@ -229,3 +229,12 @@ def confidence_set(daily, names, size=0.10, seed=42):
     mcs = MCS(daily[names], size=size, reps=1000, seed=seed)
     mcs.compute()
     return mcs.included, mcs.pvalues
+
+
+def stressed_days(index_returns, dates, window=22, quantile=0.9):
+    # Labels test days for reporting only. The cut-off uses the whole test period
+    # (hindsight), so this must never be used as a forecast input.
+    ftse = index_returns[index_returns["index_name"] == "FTSE 100"].set_index("date")["log_return"].sort_index()
+    market_vol = (ftse ** 2).rolling(window).mean().shift()
+    market_vol = market_vol[market_vol.index.isin(dates)]
+    return market_vol >= market_vol.quantile(quantile)
