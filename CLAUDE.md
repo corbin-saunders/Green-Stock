@@ -53,7 +53,7 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 
 ## Project layout
 
-- `green_stock/`: the package. `config.py`, `db.py`, `wikipedia.py`, `membership.py`,
+- `green_stock/`: the package. `config.py`, `db.py`, `inputs.py`, `wikipedia.py`, `membership.py`,
   `processing.py`, `prices.py`, `returns.py`, `features.py`, `volatility.py`, `risk.py`,
   `plots.py`.
 - `notebooks/`: numbered pipeline steps, named `N.N-cs-description.ipynb`.
@@ -80,7 +80,8 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 
 Title and one-line description, a numbered list of sections, then `## N. Section` headings
 with a short note under each. Restart and Run All before committing. Non-pipeline code
-(such as charts) goes in a module with a `python -m` command, not a numbered notebook.
+(such as charts) goes in a module with a `python -m` command, not a numbered notebook. Model
+notebooks load their data with `green_stock.inputs.load_inputs()` rather than their own queries.
 
 ## Environment
 
