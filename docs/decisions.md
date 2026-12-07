@@ -17,14 +17,14 @@
    - [Planning](#planning) (D30 to D64)
 3. [Build Plan](#3-build-plan)
    - [Stage 1: Data foundation](#stage-1-data-foundation-done)
-   - [Stage 2: Risk engine](#stage-2-risk-engine-done)
+   - [Stage 2: Risk engine](#stage-2-risk-engine-charts-to-do)
 4. [Open Questions](#4-open-questions)
 
 ## 1. Overview
 
 A screener that ranks companies within each sector by forecast risk and a transparent green score, built as a portfolio project. This file records every decision made so far, with the reason for it, and the questions still open. It is kept up to date as the project goes on.
 
-**Status:** 6 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Next: research free environmental data sources and their terms, then plan the green score.
+**Status:** 6 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Next: results charts in green\_stock/plots.py (D64), then research free environmental data sources and their terms, then plan the green score.
 
 ## 2. Key Decisions
 
@@ -321,7 +321,7 @@ Done when there is a clean table of daily returns for every company that has bee
 - [x] Daily adjusted prices for past and present members and both indices, cleaned and checked (D48, D50 to D53)
 - [x] Daily log and simple returns (D54)
 
-### Stage 2: Risk engine (done)
+### Stage 2: Risk engine (charts to do)
 
 - [x] Volatility forecasts: EWMA, GARCH, GJR, HAR, LightGBM and their combination (D55 to D61)
 - [x] VaR and Expected Shortfall with backtests (D62, D63)
@@ -338,4 +338,4 @@ Green score, strategy backtest, local dashboard, news and legal tracker, deploym
 - Mapping UK ETS sites and ASA brand names to their listed parent companies.
 - A free or cheap source of prices for delisted UK companies, to reduce survivorship bias in early backtest years (D50).
 - A look-through green score for investment funds (weighted average of their holdings' scores, with coverage shown), as a later stage.
-- Detailed plans for stages 2 to 7, made as each stage starts.
+- Detailed plans for stages 3 to 7, made as each stage starts.
