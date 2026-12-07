@@ -14,17 +14,18 @@
    - [Deployment](#deployment) (D21)
    - [Backtest](#backtest) (D22 to D25)
    - [News and legal tracker](#news-and-legal-tracker) (D26 to D29)
-   - [Planning](#planning) (D30 to D64)
+   - [Planning](#planning) (D30 to D65)
 3. [Build Plan](#3-build-plan)
    - [Stage 1: Data foundation](#stage-1-data-foundation-done)
    - [Stage 2: Risk engine](#stage-2-risk-engine-done)
+   - [Stage 3: Green score](#stage-3-green-score-in-progress)
 4. [Open Questions](#4-open-questions)
 
 ## 1. Overview
 
 A screener that ranks companies within each sector by forecast risk and a transparent green score, built as a portfolio project. This file records every decision made so far, with the reason for it, and the questions still open. It is kept up to date as the project goes on.
 
-**Status:** 7 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Results charts drawn by green\_stock/plots.py from summary tables the notebooks save, three of them in the README (D64); Stage 2 is complete. Next: research free environmental data sources and their terms, then plan the green score.
+**Status:** 7 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Results charts drawn by green\_stock/plots.py from summary tables the notebooks save, three of them in the README (D64); Stage 2 is complete. Stage 3 (green score) started with the research: the rules for choosing environmental data sources and a fixed 25-company sample are set before any source is checked (D65). Next: check candidate sources for each of the four inputs against those rules, starting with emissions intensity, then plan the green score.
 
 ## 2. Key Decisions
 
@@ -308,6 +309,10 @@ Standardised returns on the combined forecast have standard deviation 1.007 (EWM
 
 Charts are not a pipeline step, so they live in green\_stock/plots.py, and python -m green\_stock.plots regenerates every figure into reports/figures/. The numbers behind them existed only in notebook memory, and recomputing them in plots.py would need the full database load and would copy the notebooks' logic. Instead, notebooks 7.4 and 8.0 save the small tables they already print to data/interim/results/ (RESULTS\_DIR in config.py): QLIKE minus EWMA by year and by regime, breach rates, traffic-light shares, and the 99% breach rate by regime. plots.py only reads these and draws, needs no database and runs in seconds. Four charts: improvement over EWMA by year, calm versus stressed, 99% VaR breach rates against the 1% target, and the Basel traffic light by method; the README shows the first, third and fourth. LightGBM feature importance and price coverage by year are left out because they are not saved (that would mean re-running 7.3 and 5.0); either can be added later the same way. Only aggregates of our own calculations, never price or return series (D48).
 
+**D65. Choose green data sources by fixed rules: licence first, then coverage on a fixed sample, then point-in-time history**
+
+Each candidate source for the four D15 inputs is checked against the same list: licence (can it be stored, can scores built from it and its raw values be shown on a public site, and is it non-commercial only or attribution-required), access (bulk download or API, and whether its terms allow automated access; no LSEG sites), coverage of a fixed company sample, history back to 2015 and whether publication dates are known (D22), identifiers for matching to company IDs, and update frequency and a public methodology. A source that cannot be stored or used for a public derived score is ruled out, as FTSE Russell's files were (D36). Among the rest, higher coverage wins, then point-in-time history, then easier access. An input with no source covering at least 70% of the FTSE 100 part of the sample is collected by hand from annual reports, with a source for every row in references/. The sample is fixed before any source is checked. FTSE 100: Shell, Ithaca Energy, Rio Tinto, Fresnillo, SSE, United Utilities, Barclays, Legal & General, Tesco, Diageo, Whitbread, JD Sports, BAE Systems, Weir, AstraZeneca, Vodafone, Sage, Segro, easyJet, Croda. FTSE 250: Drax Group, Harbour Energy, Mondi, Greggs, Ceres Power. It spans high- and low-emitting sectors and leaves out investment funds (their score is a later look-through). Fixing the rules first means the choice of source is not shaped by which one makes the results look best.
+
 ## 3. Build Plan
 
 Seven stages, each usable on its own: data foundation, risk engine, green score, strategy backtest, local dashboard, news and legal tracker, then deployment.
@@ -327,9 +332,16 @@ Done when there is a clean table of daily returns for every company that has bee
 - [x] VaR and Expected Shortfall with backtests (D62, D63)
 - [x] Results charts (D64)
 
-### Stages 3 to 7
+### Stage 3: Green score (in progress)
 
-Green score, strategy backtest, local dashboard, news and legal tracker, deployment. Each is planned in detail when it starts.
+- [x] Source selection rules and company sample (D65)
+- [ ] Data sources for emissions intensity, climate targets, controversies and green revenue (D15)
+- [ ] Licence and FCA scope check (D21)
+- [ ] Green score plan
+
+### Stages 4 to 7
+
+Strategy backtest, local dashboard, news and legal tracker, deployment. Each is planned in detail when it starts.
 
 ## 4. Open Questions
 

@@ -90,5 +90,6 @@ PostgreSQL (free tier, 1 GB). Long runs should be parallel (joblib) and their re
 ## Current state and next steps
 
 Stages 1 (data) and 2 (risk engine, including results charts, D64) are done; see the Status
-in `docs/decisions.md`. Next: research into free environmental data sources and their terms
-for the green score.
+in `docs/decisions.md`. Stage 3 (green score) has started: source selection rules and a
+fixed 25-company sample are set (D65). Next: check candidate sources for each of the four
+D15 inputs against those rules, starting with emissions intensity.
