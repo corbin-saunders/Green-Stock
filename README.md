@@ -1,5 +1,7 @@
 # Green-Stock
 
+[![Tests](https://github.com/corbin-saunders/Green-Stock/actions/workflows/tests.yml/badge.svg)](https://github.com/corbin-saunders/Green-Stock/actions/workflows/tests.yml)
+
 A risk and sustainability screener for UK stocks, built as a portfolio project. It
 forecasts how volatile each company's share price will be and scores how
 environmentally friendly the company is compared with others in its sector, to show
@@ -104,6 +106,12 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 7. Redraw the results charts from the summary tables saved by 7.4 and 8.0 (seconds,
    no database queries): `python -m green_stock.plots`
 
+## Running the tests
+
+`pytest` runs the unit tests in `tests/` (a few seconds, no database or downloads). They
+use small made-up tables to check key steps, including that volatility forecasts use
+only earlier returns. GitHub Actions runs them on every pull request and push to main.
+
 ## Project structure
 
 ```
@@ -114,6 +122,7 @@ notebooks/         Data checks, model development and backtests, numbered in ord
 references/        Verified corrections (renames, name variants, excluded
                    returns), with sources
 sql/               Database schema for the processed and price tables
+tests/             Unit tests (pytest)
 reports/figures/   Results charts
 data/              Local working files (not committed)
 ```
