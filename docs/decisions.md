@@ -17,14 +17,14 @@
    - [Planning](#planning) (D30 to D64)
 3. [Build Plan](#3-build-plan)
    - [Stage 1: Data foundation](#stage-1-data-foundation-done)
-   - [Stage 2: Risk engine](#stage-2-risk-engine-charts-to-do)
+   - [Stage 2: Risk engine](#stage-2-risk-engine-done)
 4. [Open Questions](#4-open-questions)
 
 ## 1. Overview
 
 A screener that ranks companies within each sector by forecast risk and a transparent green score, built as a portfolio project. This file records every decision made so far, with the reason for it, and the questions still open. It is kept up to date as the project goes on.
 
-**Status:** 6 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Next: results charts in green\_stock/plots.py (D64), then research free environmental data sources and their terms, then plan the green score.
+**Status:** 7 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Results charts drawn by green\_stock/plots.py from summary tables the notebooks save, three of them in the README (D64); Stage 2 is complete. Next: research free environmental data sources and their terms, then plan the green score.
 
 ## 2. Key Decisions
 
@@ -304,9 +304,9 @@ For every company and day from 2019: one-day VaR at 95% and 99% and ES at 97.5% 
 
 Standardised returns on the combined forecast have standard deviation 1.007 (EWMA 1.109, so EWMA underestimates volatility by about 11%) and excess kurtosis about 28. Because the combined forecasts start in 2019, 2019 is the first estimation year and VaR is backtested from January 2020 (520,118 rows per method); multipliers are estimated monthly from all earlier standardised returns (Student-t ν about 4) and saved to Parquet, as the Student-t fits take about 13 minutes. 99% VaR breach rates (target 1%): RiskMetrics 2.10%, combined + Normal 1.52%, combined + Student-t 0.93%, combined + FHS 0.91%; loss beyond 97.5% VaR relative to ES: 1.27, 1.23, 1.03 and 1.00. Per company (354 with at least 250 days), 99% Kupiec passes: RiskMetrics 14%, Normal 57%, Student-t 88%, FHS 89%; Christoffersen 84%, 94%, 97%, 97%. Basel traffic light at 99% (company-years): RiskMetrics 37% green, 60% amber; Student-t 91% green and FHS 92% green, no red years. On stressed days the 99% breach rate rises to 1.6% (Student-t) and 1.5% (FHS) against 2.4% (RiskMetrics) and 2.6% (Normal). At 95% RiskMetrics passes Kupiec most often (94%) but its breaches cluster (71% pass Christoffersen); the fat-tailed methods pass Kupiec for about 75% of companies at 95% because one multiplier is pooled across companies with different tails (possible later improvement: per-index or per-company multipliers). By the rule fixed in D62, Student-t is selected: its breach rates are closer to target at all three levels and it passes slightly more tests overall. FHS is effectively tied and matches ES slightly better, but ES was not in the rule. Headline: the industry-standard RiskMetrics VaR fails the 99% backtest for 86% of companies; the combined volatility model with a fat-tailed multiplier passes for about 9 in 10 with no red years.
 
-**D64. Results charts come from a module, not a numbered notebook (to do)**
+**D64. Results charts come from a module that only draws, from summary tables saved by the notebooks**
 
-Charts are not a pipeline step, so they live in green\_stock/plots.py with a command, python -m green\_stock.plots, that regenerates every figure into reports/figures/ from saved results (forecasts, multipliers, var\_es.parquet); it runs after notebooks 7.x and 8.0, which the README will say. Planned charts: model improvement over EWMA by year; calm versus stressed; 99% VaR breach rates against the 1% target; Basel traffic light by method; optionally LightGBM feature importance and price coverage by year. Only aggregates of our own calculations, never price or return series (D48). Two or three go into the README. Not started yet.
+Charts are not a pipeline step, so they live in green\_stock/plots.py, and python -m green\_stock.plots regenerates every figure into reports/figures/. The numbers behind them existed only in notebook memory, and recomputing them in plots.py would need the full database load and would copy the notebooks' logic. Instead, notebooks 7.4 and 8.0 save the small tables they already print to data/interim/results/ (RESULTS\_DIR in config.py): QLIKE minus EWMA by year and by regime, breach rates, traffic-light shares, and the 99% breach rate by regime. plots.py only reads these and draws, needs no database and runs in seconds. Four charts: improvement over EWMA by year, calm versus stressed, 99% VaR breach rates against the 1% target, and the Basel traffic light by method; the README shows the first, third and fourth. LightGBM feature importance and price coverage by year are left out because they are not saved (that would mean re-running 7.3 and 5.0); either can be added later the same way. Only aggregates of our own calculations, never price or return series (D48).
 
 ## 3. Build Plan
 
@@ -321,11 +321,11 @@ Done when there is a clean table of daily returns for every company that has bee
 - [x] Daily adjusted prices for past and present members and both indices, cleaned and checked (D48, D50 to D53)
 - [x] Daily log and simple returns (D54)
 
-### Stage 2: Risk engine (charts to do)
+### Stage 2: Risk engine (done)
 
 - [x] Volatility forecasts: EWMA, GARCH, GJR, HAR, LightGBM and their combination (D55 to D61)
 - [x] VaR and Expected Shortfall with backtests (D62, D63)
-- [ ] Results charts (D64)
+- [x] Results charts (D64)
 
 ### Stages 3 to 7
 

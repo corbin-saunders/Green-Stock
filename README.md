@@ -18,8 +18,8 @@ without taking on hidden risk.
 
 Stage 1 (data foundation) is done: FTSE 100 membership from October 2017 and FTSE 250
 from November 2018, with company renames and ticker changes tracked over time, cleaned
-daily prices and daily returns. Volatility forecasting and VaR/ES are done; results charts
-are next, then the green score.
+daily prices and daily returns. Stage 2 (risk engine) is done: volatility forecasting,
+VaR/ES and results charts. The green score is next.
 
 Price coverage of index membership rises from 67–77% in the earliest years to over
 97% in 2026. The gaps are companies later taken over or delisted, which free price
@@ -35,12 +35,22 @@ p < 0.001; the only model in the 90% Model Confidence Set). LightGBM alone did w
 calm markets but worse than EWMA in the 2020 crash, while GJR-GARCH reacted quickly;
 averaging them kept the strengths of both.
 
+![QLIKE improvement over EWMA by year for each volatility model](reports/figures/improvement_by_year.png)
+
 The combined volatility forecast was turned into one-day VaR and Expected Shortfall
 and backtested from 2020. The industry-standard RiskMetrics VaR (EWMA with a Normal
 distribution) breached its 99% level on 2.1% of days and failed the Kupiec test for
 86% of companies. Using the combined forecast with a fat-tailed Student-t multiplier
 cut the breach rate to 0.93% (target 1%), passed for 88% of companies, and put 91% of
 company-years in the Basel green zone with none in red.
+
+![99% VaR breach rate by method against the 1% target](reports/figures/breach_rates_99.png)
+
+![Basel traffic light zones by method, share of company-years](reports/figures/traffic_light.png)
+
+Charts show only aggregates of this project's own calculations. They are drawn by
+`python -m green_stock.plots` from summary tables saved by notebooks 7.4 and 8.0; a fourth
+chart, calm versus stressed days, is in `reports/figures/`.
 
 ## Data sources
 
@@ -90,12 +100,12 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
 ```
 green_stock/       Python package: Wikipedia access, membership collection,
                    processing, prices, returns, features, volatility models,
-                   VaR/ES and database helpers
+                   VaR/ES, charts and database helpers
 notebooks/         Data checks, model development and backtests, numbered in order
 references/        Verified corrections (renames, name variants, excluded
                    returns), with sources
 sql/               Database schema for the processed and price tables
-reports/figures/   Figures for write-ups
+reports/figures/   Results charts
 data/              Local working files (not committed)
 ```
 
