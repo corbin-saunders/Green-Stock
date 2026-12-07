@@ -117,7 +117,9 @@ def main():
         print(f"NOT SAVED: {reason}")
         return
 
-    snapshots.to_sql("index_snapshots_raw", engine, if_exists="replace", index=False)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DELETE FROM index_snapshots_raw")
+        snapshots.to_sql("index_snapshots_raw", conn, if_exists="append", index=False)
     print(f"Saved {len(snapshots)} rows to index_snapshots_raw")
     print(f"Total time: {(time.perf_counter() - start_time) / 60:.1f} minutes")
 
