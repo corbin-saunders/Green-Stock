@@ -11,8 +11,8 @@ Checked in December 2026. Terms and coverage change, so recheck before relying o
 
 1. [Emissions intensity](#1-emissions-intensity) (decided, D66)
 2. [Climate targets](#2-climate-targets) (decided, D67)
-3. [Controversies](#3-controversies) (not yet researched)
-4. [Green revenue](#4-green-revenue) (not yet researched)
+3. [Controversies](#3-controversies) (decided, D68)
+4. [Green revenue](#4-green-revenue) (decided, D69)
 
 ## 1. Emissions intensity
 
@@ -111,10 +111,84 @@ First SBTi publication dates in the sample run from 2019 (Tesco, AstraZeneca, Vo
 
 ## 3. Controversies
 
-Not yet researched. Candidates: ASA rulings, CMA green-claims cases, Environment Agency enforcement and
-pollution data, Ofwat and Environment Agency water company assessments.
+**Decision:** UK environmental enforcement records, starting with Environment Agency prosecutions and
+enforcement undertakings; ASA and CMA kept for the D17 greenwashing flag (D68).
+
+| Source | What it is | Licence | Access | History | Result |
+|---|---|---|---|---|---|
+| [EA prosecutions](https://www.data.gov.uk/dataset/6f06910a-8411-4117-9905-6284f1997c33/environment-agency-prosecutions) | Every charge in completed EA prosecutions ending in conviction: defendant, sector, date, fine, costs, offence act and section, incident type | Open Government Licence | One Excel file, updated quarterly; companies named, individuals anonymised after one year | 17,652 charges, 1998 to 2025 | **Chosen** |
+| [EA enforcement undertakings](https://www.gov.uk/government/publications/enforcement-undertakings-accepted-by-the-environment-agency) | Civil sanctions offered by offenders and accepted by the EA, usually with a payment | OGL | HTML lists by period | From 2019 | **Chosen** |
+| [EA pollution incidents](https://www.data.gov.uk/dataset/c8625e18-c329-4032-b4c7-444b33af6780/environmental-pollution-incidents-category-1-and-21) (Category 1 and 2) | Substantiated major and significant incidents | [EA Conditional Licence](https://www.gov.uk/government/publications/environment-agency-conditional-licence/environment-agency-conditional-licence): publication allowed with attribution, but access has "a limited duration of one year" | Quarterly ZIP | Not checked | Not used (licence lapses; responsible company may not be named) |
+| [SEPA penalties and undertakings](https://www.sepa.org.uk/regulation/enforcement/penalties-and-undertakings/) | Fixed and variable penalties and undertakings in Scotland, with company names | None stated | HTML tables by year; removed after six years | 2022 onwards | Only if licence confirmed |
+| Natural Resources Wales | Enforcement in Wales | Could not be checked | (n/a) | (n/a) | Unknown |
+| [ASA rulings](https://www.asa.org.uk/codes-and-rulings/rulings.html) | Advertising rulings; green claims fall under CAP Code section 11 and BCAP section 9 | No terms of use; footer only states "Copyright © 2026 ASA and CAP"; robots.txt allows the rulings pages | Web search, no export | Past five years only | **Kept for D17** |
+| [CMA cases](https://www.gov.uk/cma-cases) | Competition and consumer cases, including green claims | OGL | JSON search API (`/api/search.json?filter_format=cma_case`) | 2,600 cases; few on green claims (ASOS, Boohoo and Asda, 2022 to 2024; Unilever, closed without a finding in 2024) | **Kept for D17** |
+
+### Coverage details
+
+These are complete registers of events, so a company that does not appear has no record, not missing
+data. Sample companies in the EA prosecutions file (defendant names as recorded):
+
+| Company | Charges since 2015 | Fines since 2015 | Older charges | Defendant names |
+|---|---|---|---|---|
+| United Utilities | 6 (latest 2023) | £2,816,000 | 157 since 1999 | United Utilities Water Ltd / Limited / plc; United Utilities Utility Solutions (Industrial) |
+| Tesco | 1 (2017) | £3,000,000 | 2 since 2001 | Tesco Stores Ltd |
+| Shell | 0 | (none) | 8, 2006 to 2011 | Shell UK Limited; Shell UK Oil Products Limited |
+| Croda | 0 | (none) | 9, 1999 to 2008 | Croda Europe Limited; Croda Resins Limited |
+| Whitbread | 0 | (none) | 4, 1999 to 2004 | Whitbread plc |
+| Vodafone | 0 | (none) | 1, 2005 | Vodafone Limited |
+| Greggs | 0 | (none) | 1, 2003 | Greggs plc |
+
+No other sample company appears. Rio Tinto, Fresnillo and the other mainly overseas operators have no
+English sites to prosecute, which is why the input is labelled a UK enforcement record.
+
+### Method notes
+
+- File checked: `Environment_Agency_Prosecutions.xlsx` from data.gov.uk (dataset last updated
+  18 September 2026). Each row is one charge, so counts are charges, not cases.
+- Names were matched with patterns that also catch UK operating subsidiaries (for example
+  `united utilities`, `tesco`, `shell (uk|...)`), and each match was read to rule out unrelated names.
+
+### Open points for the score plan
+
+- Confirm SEPA's licence; check Natural Resources Wales again.
+- Build the subsidiary-to-parent mapping file, with a source (such as Companies House) for every row.
+- How to weigh a record: by fine size or incident severity, per charge or per case, and how many years
+  it keeps counting.
 
 ## 4. Green revenue
 
-Not yet researched. Candidates: company segment disclosures and taxonomy reporting where it exists, or
-our own transparent classification of activities.
+**Decision:** share of segment revenue from EU Taxonomy-eligible activities, classified by hand from
+annual reports (D69).
+
+| Source | What it is | Licence | Coverage | Result |
+|---|---|---|---|---|
+| [LSEG / FTSE Russell Green Revenues](https://lseg.com/en/data-analytics/financial-data/company-data/ftse-russell-green-revenues) | Green revenue share for about 21,000 listed companies | Paid licence; FTSE Russell data and LSEG sites are excluded by project rule | (not checked) | **Ruled out** |
+| [S&P Trucost EU Taxonomy revenue](https://www.spglobal.com/marketintelligence/en/documents/sp-trucost_eu_taxonomy_report_11.pdf) | Taxonomy revenue share for 15,000+ listed companies | Paid | (not checked) | **Ruled out** |
+| [Wikirate](https://wikirate.org/data) | Open registry of company sustainability data | CC BY 4.0 for content | No taxonomy or green revenue metric found; site shows a bot check, which was not bypassed | **Nothing usable** |
+| Open academic datasets (Zenodo and others) | Searched for company green revenue shares | (n/a) | None openly licensed found | **Nothing usable** |
+| [UK Green Taxonomy](https://www.gov.uk/government/consultations/uk-green-taxonomy) | Proposed UK classification of green activities | (n/a) | HM Treasury, 15 July 2025: "the government has decided not to proceed with this policy" | **Does not exist** |
+| Segment revenue on [filings.xbrl.org](https://filings.xbrl.org) | Revenue by operating segment, if tagged | See section 1 | 0 of 5 filings tag it (only equity and income statement breakdowns) | **Not available** |
+| [EU Taxonomy](https://finance.ec.europa.eu/sustainable-finance/tools-and-standards/eu-taxonomy-sustainable-activities_en) | EU list of environmentally sustainable activities, with NACE codes | EU legal texts reusable "for commercial or non-commercial purposes" with credit ([EUR-Lex legal notice](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html), [Decision 2011/833/EU](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011D0833)) | Applies to any company | **Chosen** (as the classification) |
+| [Climate Bonds Taxonomy](https://www.climatebonds.net/climate-bonds-taxonomy) | Alternative list of green activities | "All rights reserved"; reuse needs written permission ([terms](https://www.climatebonds.net/legal)) | (n/a) | **Ruled out** |
+
+### Coverage details
+
+Listed groups must report revenue by operating segment under IFRS 8, so every sample company's
+segment revenue can be read from its annual report. Companies with one main segment (for example
+Greggs, Ceres Power) are classified as a whole.
+
+### Method notes
+
+- Segment tags: the same five filings as section 1 (Tesco, Shell, SSE, Drax, Barclays) were scanned for
+  revenue facts with a segment, product or geographical dimension; none had any.
+- Wikirate returned a bot-verification page to both the fetch tool and the browser; it was not
+  bypassed, so its metrics were checked through web search only.
+
+### Open points for the score plan
+
+- Fix one version of the EU Taxonomy activity list (it was amended in 2025 and 2026) before any
+  classification starts.
+- How to treat a segment that mixes eligible and other activities.
+- Whether to count the climate objectives only, or all six environmental objectives.
+- Where a company reports Taxonomy alignment, keep it as a cross-check, not an input.
