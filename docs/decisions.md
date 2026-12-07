@@ -1,0 +1,341 @@
+# Green-Stock: decisions and plan
+
+## Contents
+
+1. [Overview](#1-overview)
+2. [Key Decisions](#2-key-decisions)
+   - [Scope](#scope) (D1 to D2)
+   - [Data](#data) (D3 to D4)
+   - [Modelling](#modelling) (D5 to D7)
+   - [Risk measures](#risk-measures) (D8 to D9)
+   - [Evaluation](#evaluation) (D10 to D13)
+   - [Green score](#green-score) (D14 to D17)
+   - [Dashboard](#dashboard) (D18 to D20)
+   - [Deployment](#deployment) (D21)
+   - [Backtest](#backtest) (D22 to D25)
+   - [News and legal tracker](#news-and-legal-tracker) (D26 to D29)
+   - [Planning](#planning) (D30 to D64)
+3. [Build Plan](#3-build-plan)
+   - [Stage 1: Data foundation](#stage-1-data-foundation-done)
+   - [Stage 2: Risk engine](#stage-2-risk-engine-done)
+4. [Open Questions](#4-open-questions)
+
+## 1. Overview
+
+A screener that ranks companies within each sector by forecast risk and a transparent green score, built as a portfolio project. This file records every decision made so far, with the reason for it, and the questions still open. It is kept up to date as the project goes on.
+
+**Status:** 6 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Next: research free environmental data sources and their terms, then plan the green score.
+
+## 2. Key Decisions
+
+Each decision has a number for easy reference, followed by the reason for it.
+
+### Scope
+
+**D1. Build a green risk screener**
+
+Companies are ranked within their own sector by forecast risk and a green score, so energy companies are compared with energy companies, not with software firms.
+
+**D2. Add layers in stages**
+
+ESG news and legal events come later, followed by a public website with clear disclaimers.
+
+### Data
+
+**D3. Use dividend-adjusted prices**
+
+Unadjusted prices drop on dividend days, which would look like losses.
+
+**D4. Model daily returns, using log returns**
+
+Returns make stocks comparable, and log returns add up neatly across days.
+
+### Modelling
+
+**D5. Forecast volatility, not prices**
+
+Volatility clusters and reverts to normal, so it can be forecast. Price direction is close to random.
+
+**D6. Compare GARCH against one ML model**
+
+GARCH is the industry standard, and beating it is what gives the ML result meaning.
+
+**D7. Quote volatility annualised (× √252)**
+
+This is the standard way volatility is reported.
+
+### Risk measures
+
+**D8. Report Expected Shortfall alongside VaR**
+
+Banks are moving from VaR to Expected Shortfall under the FRTB rules, which apply to UK internal models from January 2028.
+
+**D9. Do not rely on the normal distribution alone**
+
+Real returns have fat tails, so historical VaR or a fat-tailed distribution is also used.
+
+### Evaluation
+
+**D10. Use a rolling out-of-sample backtest**
+
+Models only ever see past data, as in the Rossmann project.
+
+**D11. Use QLIKE as the main metric, with MSE as secondary**
+
+QLIKE ranks models reliably with noisy volatility proxies and punishes under-prediction more.
+
+**D12. Run a Diebold-Mariano test before naming a winner**
+
+This checks that a difference between models is not down to luck.
+
+**D13. Backtest VaR at 97.5% and 99% with the Kupiec and Christoffersen tests**
+
+Kupiec checks the breach rate and Christoffersen checks breaches are not clustered. Testing at both levels matches FRTB.
+
+### Green score
+
+**D14. Build our own transparent green score, focused on environmental impact**
+
+Major ESG ratings mostly measure risk to the company, not impact on the planet, and providers disagree heavily. A transparent score also matches the FCA's push for clear methodologies.
+
+**D15. Use four inputs: emissions intensity, climate targets, controversies and green revenue**
+
+Together they cover where a company is now, where it is heading, how it behaves and whether it is part of the solution.
+
+**D16. Show two green scores side by side: a sector rank and an absolute rating**
+
+A sector rank alone can make the greenest oil company look green, and an absolute rating alone just favours low-emitting sectors. Showing both keeps it fair and honest.
+
+**D17. Add a greenwashing flag covering offset reliance and misleading green claims**
+
+Two signals feed it: offset plans or "carbon neutral" claims while reported emissions are flat or rising, and upheld ASA rulings or CMA action on green claims in the last 2 years. No existing retail tool combines this with risk forecasting.
+
+### Dashboard
+
+**D18. Show model health as a Basel traffic light**
+
+Over 250 days at 99% VaR: 0 to 4 breaches is green, 5 to 9 is yellow, 10 or more is red.
+
+**D19. Let users switch between models or overlay both**
+
+Each model's track record is shown beside the toggle. The page defaults to the better model and labels which model drives the rankings.
+
+**D20. Show the greenwashing flag as a warning badge, with a toggle for a penalised score**
+
+The badge sits beside the two green scores, and users can switch on a version of the score lowered by the flag. No flag means "no evidence found", not "clean", and the dashboard says so.
+
+### Deployment
+
+**D21. Check the FCA's ESG ratings scope guidance before launching publicly**
+
+The FCA's new regime (PS26/22) requires ESG rating providers to be authorised from 29 June 2028, so confirm a free personal project is out of scope.
+
+### Backtest
+
+**D22. Rebalance monthly, using only data known on each date**
+
+Green scores and ESG data are used as they stood at the time, since they are often published late or revised. This avoids look-ahead bias.
+
+**D23. Report total return, volatility, Sharpe ratio and maximum drawdown**
+
+Each is compared against the market and the sector averages, so returns are always judged alongside the risk taken.
+
+**D24. Split results by period, not one headline number**
+
+Green stocks' recent outperformance largely came from unexpected rises in climate concern, not higher expected returns (Pástor, Stambaugh and Taylor, 2022). Showing calm years, big climate news years and strong oil and gas years separately gives an honest picture.
+
+**D25. Include trading costs, avoid survivorship bias, and fix the rules in advance**
+
+A final period is held back and tested only once, like a test set, so the result is not the product of trial and error.
+
+### News and legal tracker
+
+**D26. Measure market reactions with an event study**
+
+Abnormal returns come from a market model fitted on the 250 days before each event. The window starts a few days early to catch leaks, and out-of-hours news counts from the next trading day.
+
+**D27. Measure the volatility reaction as well as returns**
+
+This ties the tracker to the risk engine: did the stock get jumpier than its forecast said it would?
+
+**D28. Handle overlaps and only report significant effects**
+
+Events that overlap with earnings are flagged or excluded, and sector-wide news counts as one event. Research finds small average effects (around 0.4% for climate litigation), so results need a significance test.
+
+**D29. Classify news with a small open-source LLM run locally**
+
+Recent studies find small open LLMs beat FinBERT in most financial sentiment tasks. FinBERT stays as the benchmark, and accuracy is checked on a hand-labelled sample.
+
+### Planning
+
+**D30. Focus on the UK, starting with the FTSE 100 and expanding to the FTSE 350**
+
+UK data (UK ETS, ASA, CMA, FCA) fits UK companies best, it suits UK employers, and fewer projects use UK stocks. Larger companies have better environmental data coverage, so the pipeline is built on the FTSE 100 first.
+
+**D31. Plan by milestones, not dates**
+
+Each stage is broken into tasks of about one day, each with a clear "done when". A separate list covers reading, learning and hand-labelling tasks that do not need the main computer.
+
+**D32. Use PostgreSQL from the start**
+
+It is an industry standard database and the one the live site will use, so there is no migration later. It runs on a free hosted service (Neon or Supabase), so it can be reached from any device. Docker is kept for packaging the app at deployment.
+
+**D33. Follow the Cookiecutter Data Science v2 folder structure, trimmed, with a sql/ folder added**
+
+It is the most widely used data science project template. Code lives in a named package (green\_stock/), data is split into raw, interim, processed and external, and notebooks are numbered (e.g. 1.0-cs-ftse-membership.ipynb). models/, tests/ and packaging files are added only when needed.
+
+**D34. Collect data for the full FTSE 350, with features focused on the FTSE 100 first**
+
+Companies joining the FTSE 100 almost always come from the FTSE 250, so they are already in the data when they join, and a late membership update never leaves a gap. Investment funds are kept, tagged by fund type (e.g. renewable infrastructure, property, global equity) and shown separately on the dashboard. Their risk is forecast like any other stock.
+
+**D35. Start the data in 2015**
+
+2015 is the earliest point where Wikipedia's page history has a full FTSE 100 table with tickers, so membership history can be built fully automatically from openly licensed data. It still covers the Brexit vote, COVID, the 2022 energy shock and the gilt crisis, and the years when UK companies report emissions.
+
+**D36. Build index membership from official history plus a weekly automatic update**
+
+History is rebuilt from past versions of Wikipedia's FTSE 100 and FTSE 250 pages (openly licensed), read through its API at each quarterly review date: FTSE 100 from 2015, FTSE 250 from November 2018. Only the main constituents table is read, because the page's navigation box always shows today's members, even on old versions. FTSE Russell's official files were ruled out because their copyright notice forbids storing them without a licence, and LSEG's website terms forbid automated access. A weekly scheduled job reads the current lists through Wikipedia's API, with safety checks (around 100 and 250 members, only a few changes at a time) that stop and alert instead of saving bad data. The dashboard shows a "membership last updated" date, and Wikipedia's API rate limits are respected by requesting slowly.
+
+**D37. Take monthly membership snapshots and fix the change dates**
+
+A snapshot is taken on the 1st of each month and consecutive snapshots are compared to find joiners and leavers. A change takes a quarterly review's effective date (the Monday after the third Friday of March, June, September and December) only when that review falls between the snapshots either side of it; otherwise it takes the snapshot date (basis "snapshot"). Dates are never earlier than the evidence, so the backtest never treats a company as a member before it was one. Every snapshot keeps its Wikipedia revision ID so each row can be traced to its source. Monthly accuracy matches the monthly backtest (D22).
+
+**D38. Keep raw data untouched and do all cleaning in a separate processing layer**
+
+index\_snapshots\_raw stores exactly what Wikipedia's tables said, mistakes included, with revision IDs. Processing then normalises ticker spelling, applies a small documented file of verified ticker changes (e.g. Shell RDSA to SHEL) first, then builds a company master that stores each company's ticker history (which ticker applied over which dates). How tickers are corrected is set out in D39 to D41, fills short gaps, builds membership periods and runs automatic checks. Membership refers to company IDs, not tickers, because tickers change and Wikipedia's are sometimes wrong. Better cleaning rules can be re-run in seconds without re-fetching.
+
+**D39. Correct remaining tickers with the latest-ticker rule, not majority voting**
+
+Majority voting and collision fixing failed on this data: some Wikipedia errors lasted up to 30 months (shifted rows in the 2018 to 2020 FTSE 250 table), so the wrong ticker was sometimes the usual one. In every reviewed case the latest ticker was right. A company not covered by a verified change takes its latest ticker on every row, flagged latest\_applied; if its latest month shows two tickers, it is flagged needs\_review instead of guessed.
+
+**D40. Store verified changes with company IDs, name windows and a date timeline**
+
+references/ticker\_changes.csv holds sourced renames, ticker changes and corrections (95 rows on 29 Nov 2026). A company\_id joins chains of names (Standard Life to Standard Life Aberdeen to abrdn to Aberdeen Group), and old\_name\_until / new\_name\_from stop one name meaning two companies (the original Standard Life vs Phoenix, renamed Standard Life in 2026). Processing runs in two passes: match names to companies, then apply each company's tickers as a timeline sorted by date, so row order in the file never matters. A chain check flags any row whose old ticker differs from the previous row's new ticker. A correction of a Wikipedia error is a row with the same old and new ticker.
+
+**D41. Find hidden renames with timing, ticker, name and Wikipedia redirect checks**
+
+A rename can look like one company leaving and another joining. Pairs where one leaves and another joins 1 to 3 months later in the same index are checked for a shared ticker (accepted as the same company), shared distinctive words, and both names redirecting to the same Wikipedia article (resolve\_titles, cached in data/resolved\_titles.csv). Redirects also send absorbed companies to their buyer (Asia Dragon), so every match without a shared ticker is verified before it goes in the file. The weekly job sends new matches to review.
+
+**D42. Check every ticker against yfinance at the price stage**
+
+Each final company-ticker period must return matching price data. This catches wrong or US tickers, and renames the checks in D41 miss because the names, tickers and Wikipedia articles all differ.
+
+**D43. Drop rows with no company, and keep missing tickers missing**
+
+Pandas 3 keeps blank cells as missing values instead of the text "nan", so 28 junk rows (2024 to 2026) and 5 rows of real members with blank ticker cells slipped past the old filter. Processing drops rows with no company name; a blank ticker stays missing and the rules fill it (Henderson Smaller Companies, Signature Aviation).
+
+**D44. Never save a backfill that looks broken, and retry dropped connections**
+
+The backfill replaces index\_snapshots\_raw only if failures are at most the known 11 and the new table is at least 95% the size of the saved one; otherwise it prints NOT SAVED. Requests retry on connection errors and timeouts (waits of 10 to 40 seconds) as well as rate limits. The weekly job will need its own limits. Wikipedia API code lives in green\_stock/wikipedia.py; membership.py only reads index tables.
+
+**D45. Build membership as periods: one row per company per continuous stay in an index**
+
+Monthly snapshots become periods with first\_seen and last\_seen months, keyed by company ID. A gap of up to 2 snapshots is filled (flagged gap\_filled) only when the company was in neither index meanwhile; a short stay in the other index is a real move (Darktrace, Just Eat and Harbour Energy all moved for one or two months, checked against FTSE Russell announcements). before\_data marks members when reliable data starts and ongoing marks current members. Changes also happen between reviews when a takeover or spin-off forces a replacement, so turning months into exact join and leave dates is a separate step.
+
+**D46. Only trust Wikipedia's FTSE 100 table from October 2017**
+
+The table had no changes from Feb 2015 to Jan 2016 or from Jun 2016 to Jun 2017, then large catch-up edits (Feb to Mar 2016, Jul to Sep 2017), so membership before that is an out-of-date list. Membership is built from RELIABLE\_FROM in processing.py: FTSE 100 from October 2017, FTSE 250 from November 2018. Since then the FTSE 100 has exactly 100 members every month and changes every quarter. Prices still start in 2015 (D35), because volatility models need price history, not membership. Rebuilding 2015 to 2017 from official review announcements is possible later if the backtest needs it.
+
+**D47. Save three processed tables with a full refresh in one transaction**
+
+companies (one row per company, latest name), company\_tickers (each ticker with valid\_from and valid\_to, from the verified ticker timeline) and index\_membership (dated periods) are created once from sql/processed\_tables.sql (python -m green\_stock.db) with primary keys, foreign keys and checks. Each run checks the tables in Python first, then deletes and re-inserts all three in one transaction, so readers never see a half-written table and a failure leaves the old data in place. Only companies with a reliable membership period are kept (563 on 30 Nov 2026). company\_id is a readable slug made by processing; it can change when a rename is added, so ISIN and LEI will be added later as stable identifiers for matching prices and ESG data.
+
+**D48. Use yfinance for analysis only; show prices on the public site with TradingView widgets**
+
+yfinance's README says Yahoo Finance data is for personal use only, so Yahoo prices (or charts drawn from them) are not shown publicly. All analysis, model training and backtests use yfinance with auto\_adjust set explicitly. The public site shows price charts through free TradingView widgets, which carry their own licensed (delayed) data and a small TradingView credit, styled to match the site; our own charts show only what we calculate (volatility forecasts, VaR, green scores, backtest results). Before deploying, check London-listed symbols are available in the widgets. Delisted companies have no widget chart, only our analysis.
+
+**D49. Merge companies split by Wikipedia name variants with a name alias file, and block any ticker held by two companies at once**
+
+The price coverage test found 10 current tickers (MKS, BRBY, HWDN and others) belonging to two company\_ids each, and a new notebook check (the same ticker under more than one company\_id at any time) found 12 such pairs. Eleven are Wikipedia writing the same legal name differently ("Marks & Spencer Group" vs "Marks & Spencer"); for Burberry and M&S the two spellings alternate between revisions, so no rename date would be true. These go in a new references/name\_aliases.csv (name, company\_id), applied in match\_companies before the verified changes, each pointing to the slug of the most recently seen name. The one real rename, Avon Protection to Avon Technologies on 1 August 2024 (ticker unchanged), is a verified row in ticker\_changes.csv; the Avon Rubber row was corrected to 14 July 2021 with the RNS source. check\_processed now fails if two companies hold the same ticker over overlapping dates (missing dates count as open-ended); tested to fire. Result: 553 companies, 590 ticker ranges and 771 membership periods.
+
+**D50. Accept the delisted price gap for now, measure and report it, and keep the price pipeline source-agnostic**
+
+After the duplicate fix, yfinance has prices for all 350 current members but only 58 of 203 companies that have left (29%); takeovers and delistings are missing, and some recent delistings have only a 1-row stub (treated as missing). The screener for today's companies is unaffected; only the backtest is. Rather than wait for another source, the backtest runs on companies with prices and reports, per year, how much of the index is missing and the likely direction of the bias (mostly takeovers, which leave out bid jumps, so the bias is mixed rather than simply optimistic). The prices table records a source for every row, so delisted prices can be added later without changing anything else, and the backtest can be re-run to show the before and after. Options checked: Bath's LSEG Workspace with Datastream (listed for students, staff and researchers, two-week accounts; worth one email to ask about graduate access), EODHD (All World plan includes delisted tickers, personal use only; check LSE coverage with one free API call first) and Stooq (free bulk downloads, unclear delisted coverage and terms).
+
+**D51. Price pipeline: raw downloads as Parquet files, adjusted OHLCV in Neon with a full refresh, keep every valid row, and measure coverage against membership**
+
+Each yfinance run (auto\_adjust=True, from 2015-01-01, current tickers plus ^FTSE and ^FTMC) is saved untouched as one Parquet file in data/raw/prices/ (git-ignored), keeping Neon well under its 1 GB free limit. Processing maps symbols to company\_id, checks for duplicates, non-positive prices and high below low, and lists daily moves over 40% for review rather than dropping them. Tables: prices and index\_prices (open, high, low, close, volume, source), primary key (id, date), replaced in one transaction each run, because adjusted prices change backwards in time after every dividend. Full OHLC is kept for range-based volatility estimators. No minimum history at processing: new listings keep their short histories, and each model sets its own minimum later. For the coverage report, a company counts as covered only with at least 20 trading days (about one month, the shortest standard volatility window), and coverage is measured as the share of membership days with prices, because some histories are truncated rather than short (Harworth and JPMorgan India start only in July 2026 on Yahoo). The check found 8 one-row stubs (Flutter, Beazley, Schroders, JTC, Pinewood, IPF, Senior, Bluefield).
+
+**D52. Clean Yahoo prices: drop non-trading days, rescale pence/pounds jumps, keep real big moves for review**
+
+The first download (1.11 million stock rows) had 146 daily moves over 40%. Three problems were found: (1) 4,474 flat zero-volume rows across 228 companies, where Yahoo fills days with no trades with an old price (Home REIT, suspended, alternated a stale 38.05p with real trades near 10p; thin investment trusts have many too); these carry no price information and would make volatility look too low, so they are dropped. (2) Pence/pounds switches, a jump of about 100 times: 16 of 17 were on those filler rows, and the other was Caledonia's 10:1 sub-division on 25 July 2025, after which Yahoo's earlier history is 100 times too small. Units are consistent within each stretch, so only the return across a switch is wrong; any jump with a ratio between 95 and 105 (or 1/105 and 1/95) rescales everything before it to the latest units, which also fixes one-day glitches. Non-trading rows are dropped first, because they cause most of the jumps. (3) Other moves are kept: most are real (the March 2020 crash, the November 2020 vaccine rally, profit warnings at Tullow, Capita and Provident, Amigo's collapse) and are exactly the tail events VaR must capture. They are saved to data/interim/big\_moves\_review.csv; suspicious ones (Vistry and Capita, both about a quarter of the previous price in late November 2026, and Videndum's implausible levels) are checked by hand and handled once confirmed.
+
+**D53. Leave prices as the source gives them; exclude verified bad returns and returns across long gaps at the returns step**
+
+Of 101 remaining daily moves over 40%, 29 happened while the company was in an index. Each was checked against company announcements and news: 25 are real (the March 2020 crash, Elementis +124% on its Covid update, Marston's +103% on the Carlsberg joint venture, the vaccine rally, profit warnings, and 2026 bids for Rotork, Tate & Lyle and Spire). Four are corporate actions Yahoo adjusted wrongly, where the price is right but the one return across the event is not: Galliford Try's demerger (3 Jan 2020), Aston Martin's 4-for-1 rights issue at 30p (1 Apr 2020), Capricorn Energy's 115p special dividend and consolidation (16 May 2023) and Playtech's €5.73 special dividend (8 May 2025). Rather than editing prices, these go in references/excluded\_returns.csv (company\_id, date, reason, source), checked against announcements like ticker\_changes.csv, and are skipped when daily returns are built. Returns across long gaps (suspensions, such as Home REIT and Finablr, or missing history) are also skipped, with the gap threshold set at the returns step. The price tables stay a faithful copy of the source and every correction is visible with its source. Saved: 1,107,069 price rows for 407 companies (Pinewood's only row was a non-trading day) and 6,023 index rows.
+
+**D54. Daily returns: log and simple, calculated by one function, gaps over 5 trading days dropped**
+
+green\_stock/returns.py has one daily\_returns function used by every later notebook, so exclusions are always applied the same way; no returns table for now (fast enough to calculate, keeps Neon small). It gives log returns (for volatility models; they add over time) and simple returns (for the backtest; portfolio returns are weighted averages of them). Gaps are counted on the index trading calendar, so weekends and bank holidays are normal: 99.8% of returns are next-day, and a return is dropped if 6 or more trading days have passed since the previous price (100 returns, mostly suspensions). Rows in excluded\_returns.csv are checked before the gap rule, and the function fails if any row does not match a return, so a typo cannot pass silently. The same function builds index returns. Result: 1,106,558 stock returns (1,107,069 prices, minus 407 first days, 4 excluded and 100 gaps) and 6,021 index returns, none infinite.
+
+**D55. Volatility forecasting: next-day variance for all FTSE 350 members, EWMA as the industry benchmark against GARCH, HAR and LightGBM**
+
+Scope moves from the FTSE 100 to the FTSE 350, reported by index (more data, which the pooled ML model needs). Each model forecasts next-day variance, scored against the squared daily return (it matches what is forecast, overnight move included), with a range-based (Garman–Klass) estimate from OHLC as a cross-check. Models: EWMA (RiskMetrics, λ = 0.94, the industry standard and the benchmark to beat), GARCH(1,1) and GJR-GARCH with Student-t errors (arch 9.0), HAR (past daily, weekly and monthly volatility), and LightGBM pooled across companies with HAR-style, range, market and volume features. A naive rolling-volatility baseline was dropped as adding nothing to the story: does ML beat the industry standard and the classic models. Testing has no look-ahead: out-of-sample from January 2019, expanding window, GARCH and HAR refit monthly per company, at least 250 earlier returns before a company is scored, and only days in an index are scored, so every model is scored on the same rows. Main score is QLIKE (ranks models correctly with a noisy proxy, Patton 2011), with MSE alongside; results by index, year and calm versus stressed periods, and a Diebold–Mariano test later. Full forecast history is kept as local Parquet; only latest forecasts and scores go to Neon.
+
+**D56. GARCH and GJR fitted monthly in parallel, with EWMA as the fallback for bad fits**
+
+GARCH(1,1) and GJR-GARCH with Student-t errors (arch 9.0) are refitted per company on the first of each month from 2019, on returns before that date (scaled by 100 for the optimiser), and produce one-day-ahead forecasts for that month; joblib spreads companies across CPU cores (about 10 and 12 minutes on a 6-core laptop, 754,410 forecasts each). Thinly traded stocks (Hansa, Pollen Street, Supermarket Income REIT, GlobalData, Molten) gave impossible forecasts, up to millions of percent a year. Two guards now replace a forecast with EWMA's: a failed or non-stationary fit (no convergence, or persistence alpha + beta + gamma/2 of 1 or more), and an implausible forecast (more than 10 times or less than a tenth of EWMA's variance; the 99.9th percentile of that ratio was 5 to 7, so only broken fits are caught). About 8% of forecasts fall back (GARCH 8.4%, GJR 8.1%), reported with a fallback column. Remaining forecasts above 500% a year are real crashes (Amigo, Videndum, Capita). First results on 582,925 shared rows, QLIKE (lower is better): EWMA −6.973, GARCH −7.020, GJR −7.023; GJR is best in both indices, consistent with bad news raising volatility more. Significance testing to follow.
+
+**D57. HAR on squared returns, refit monthly by least squares; scoring shared in one function**
+
+HAR regresses the next day's squared return on the averages of squared returns over the last 1, 5 and 22 trading days, refit per company on the first of each month using only days whose outcome was known before the refit (seconds to run, no optimiser). Negative predictions go to the same EWMA fallback (0.3% of 753,247 forecasts). Scores on 582,254 rows shared by all models, QLIKE (lower is better): EWMA −6.974, HAR −6.994, GARCH −7.021, GJR −7.024. HAR beats the industry benchmark but not GARCH, as expected when it is built from noisy daily squared returns rather than intraday realised variance; range-based (OHLC) measures go into LightGBM as features instead. Comparison code moved into score\_models in volatility.py so every model notebook scores the same way.
+
+**D58. LightGBM: one pooled model, gamma loss, yearly retraining, settings tuned on 2015 to 2018 only**
+
+One model is trained on all companies together (about a million rows) with no company identifier, so it learns patterns that carry across companies. The gamma objective is used because its loss has the same form as QLIKE, the score it is judged on; next-day squared returns of exactly zero are floored at 1e-8 in training only. Features, all known at the close on day t: 1, 5 and 22-day averages of squared returns (the HAR terms) and of Garman–Klass range variance from OHLC, the squared overnight gap, yesterday's and the 5-day return, volume relative to its 22-day average, 1, 5 and 22-day volatility of the FTSE 100 and FTSE 250, and a FTSE 100 / FTSE 250 flag. GARCH forecasts are not used as features, so the comparison stays independent. Retrained each January from 2019 on rows whose outcome was known before that date (8 fits; yearly rather than monthly keeps runtime down and slightly handicaps ML against monthly GARCH refits). Settings are chosen once on 2015 to 2018 and frozen, so test years never influence choices. Feature importance reported for the write-up. lightgbm 4.7.0.
+
+**D59. LightGBM results; long-run features tested on 2018 and rejected by a rule set in advance**
+
+Range glitches: the Garman–Klass cross-check in 7.4 exposed two kinds of bad OHLC data while the close was correct: single columns in pounds instead of pence (mostly autumn 2019), and bad ticks (one erroneous trade making the low or high 2 to 10 times away from a calm day's prices). Garman–Klass now ignores a day if the open is more than 10 times from the close, the low is below half of the lower of open and close, or the high is above double the higher of them; the overnight gap uses the same open check. Real crashes (FirstGroup in March 2020, Ferrexpo) pass because the open and close move too; a few borderline highs (for example BP on 29 Dec 2020) remain, about 50 of 582,254 rows, which is accepted rather than chasing further rules. Stored prices are untouched. This changed LightGBM's features, so 7.3 was re-run. Tuning on 2015 to 2017 with 2018 as validation: the best settings sat at the simple edge of the first grid, so the grid was extended; all results fell within 0.006 of each other, and by the rule the top row was frozen (15 leaves, at least 1,000 rows per leaf, 34 rounds; 0.0005 ahead of 4 leaves, 20,000 rows, 59 rounds). On 2018 LightGBM scored about −7.28 against −7.18 for EWMA. Test results (2019 onwards, 582,254 shared rows, QLIKE): LightGBM is the best single model for the FTSE 100 (−7.055 against −7.041 for GJR) but behind GARCH and GJR for the FTSE 250 (−6.990 against −7.017 for GJR); overall GJR −7.024, GARCH −7.021, LightGBM −7.010, HAR −6.994, EWMA −6.974. The settings chosen by the rule did worse on the test years than the near-tied alternative had before the fix; the rule is kept anyway, because switching after seeing test results would be tuning on the test set. The lesson for the write-up: setting choices within validation noise can still move test results, so single-model rankings this close should not be over-read. Range-based features carry most of the model (Garman–Klass weekly about 50% of gain), then 5 and 22-day return volatility; market, volume, overnight and direction are barely used. A per-company long-run level (250-day averages) was tested on 2018 only, with the rule fixed before looking (keep only if QLIKE improves by more than 0.006): it improved by 0.0040, so it was rejected. The experiment stays in notebook 7.3 as the record.
+
+**D60. Final comparison plan: three scores, calm versus stressed, significance tests, and a selection rule fixed in advance**
+
+Notebook 7.4 compares all models on shared rows by QLIKE (main), MSE, and QLIKE against Garman–Klass range variance as a cross-check of the proxy; by year as improvement over EWMA; and on calm versus stressed days (stressed: FTSE 100 22-day volatility in its top 10%). Significance: Diebold–Mariano on the daily average loss difference across companies (averaging per day first, because companies move together), with Newey–West standard errors; pairs are each model against EWMA and LightGBM against GJR. The Model Confidence Set (Hansen et al., in arch) gives the set of models that cannot be told apart from the best at 90% confidence. One extra candidate is added before seeing results: the equal-weight average of GJR and LightGBM forecasts (no weights to tune, so nothing can leak). Selection rule for VaR, fixed now: the model with the best overall QLIKE among those in the Model Confidence Set; if effectively tied, the simpler one.
+
+**D61. The GJR + LightGBM average is the volatility model for VaR**
+
+On 582,254 shared rows (2019 to 2026, FTSE 350 members), the equal-weight average of GJR and LightGBM forecasts has the best QLIKE overall, in both indices, under the Garman–Klass cross-check and on MSE, and beats EWMA in every year. Diebold–Mariano on daily average losses with Newey–West errors: GARCH, GJR and the combination beat EWMA (p < 0.001), LightGBM beats EWMA (p = 0.02), HAR does not (p = 0.30); LightGBM and GJR cannot be told apart (p = 0.21); the combination beats GJR (p < 0.001) and LightGBM (p = 0.001). The 90% Model Confidence Set contains only the combination, so the rule fixed in D60 selects it. Why it works: LightGBM and HAR do badly in stress (2020 and the top 10% most volatile market days, where both are worse than EWMA), while GJR reacts quickly; averaging keeps LightGBM's calm-period edge and GJR's stress response, and the combination beats EWMA on calm and stressed days alike. Headline for the write-up: a simple average of the classic and ML models beats both, and the industry standard, with the margin statistically significant.
+
+**D62. VaR and ES plan: combined volatility times a bad-day multiplier, three ways to get the multiplier, backtested per company**
+
+For every company and day from 2019: one-day VaR at 95% and 99% and ES at 97.5% (the Basel FRTB measure). VaR is the combined volatility forecast (D61) times a multiplier q, estimated three ways: Normal; Student-t with tail thickness fitted on past standardised returns; and filtered historical simulation (the empirical quantile of past returns divided by their forecast volatility, no distribution assumed). Student-t and FHS are estimated pooled across companies from past data only, refreshed monthly. Benchmark: RiskMetrics (EWMA plus Normal), the industry-standard VaR. Backtests: breach rate against target, Kupiec (unconditional coverage), Christoffersen (independence of breaches), the Basel traffic light for 99% VaR over 250 days, the ratio of actual loss on breach days to ES, and calm versus stressed days. Tests are run per company and summarised as the share passing, because breaches cluster across stocks on crash days and pooled tests would overstate certainty. Selection rule fixed in advance: the method with breach rates closest to target that passes Kupiec and Christoffersen for the most companies; if tied, the simplest. Code in green\_stock/risk.py and notebook 8.0 on branch risk.
+
+**D63. VaR results: Student-t multiplier on the combined forecast, chosen by the D62 rule; the industry standard fails**
+
+Standardised returns on the combined forecast have standard deviation 1.007 (EWMA 1.109, so EWMA underestimates volatility by about 11%) and excess kurtosis about 28. Because the combined forecasts start in 2019, 2019 is the first estimation year and VaR is backtested from January 2020 (520,118 rows per method); multipliers are estimated monthly from all earlier standardised returns (Student-t ν about 4) and saved to Parquet, as the Student-t fits take about 13 minutes. 99% VaR breach rates (target 1%): RiskMetrics 2.10%, combined + Normal 1.52%, combined + Student-t 0.93%, combined + FHS 0.91%; loss beyond 97.5% VaR relative to ES: 1.27, 1.23, 1.03 and 1.00. Per company (354 with at least 250 days), 99% Kupiec passes: RiskMetrics 14%, Normal 57%, Student-t 88%, FHS 89%; Christoffersen 84%, 94%, 97%, 97%. Basel traffic light at 99% (company-years): RiskMetrics 37% green, 60% amber; Student-t 91% green and FHS 92% green, no red years. On stressed days the 99% breach rate rises to 1.6% (Student-t) and 1.5% (FHS) against 2.4% (RiskMetrics) and 2.6% (Normal). At 95% RiskMetrics passes Kupiec most often (94%) but its breaches cluster (71% pass Christoffersen); the fat-tailed methods pass Kupiec for about 75% of companies at 95% because one multiplier is pooled across companies with different tails (possible later improvement: per-index or per-company multipliers). By the rule fixed in D62, Student-t is selected: its breach rates are closer to target at all three levels and it passes slightly more tests overall. FHS is effectively tied and matches ES slightly better, but ES was not in the rule. Headline: the industry-standard RiskMetrics VaR fails the 99% backtest for 86% of companies; the combined volatility model with a fat-tailed multiplier passes for about 9 in 10 with no red years.
+
+**D64. Results charts come from a module, not a numbered notebook (to do)**
+
+Charts are not a pipeline step, so they live in green\_stock/plots.py with a command, python -m green\_stock.plots, that regenerates every figure into reports/figures/ from saved results (forecasts, multipliers, var\_es.parquet); it runs after notebooks 7.x and 8.0, which the README will say. Planned charts: model improvement over EWMA by year; calm versus stressed; 99% VaR breach rates against the 1% target; Basel traffic light by method; optionally LightGBM feature importance and price coverage by year. Only aggregates of our own calculations, never price or return series (D48). Two or three go into the README. Not started yet.
+
+## 3. Build Plan
+
+Seven stages, each usable on its own: data foundation, risk engine, green score, strategy backtest, local dashboard, news and legal tracker, then deployment.
+
+### Stage 1: Data foundation (done)
+
+Done when there is a clean table of daily returns for every company that has been in the FTSE 350, including companies that have since left, stored in PostgreSQL.
+
+- [x] Repo, Python environment, folder structure (D33) and hosted PostgreSQL database
+- [x] Historical index membership from Wikipedia page history (D35 to D37, D39 to D47, D49)
+- [x] Daily adjusted prices for past and present members and both indices, cleaned and checked (D48, D50 to D53)
+- [x] Daily log and simple returns (D54)
+
+### Stage 2: Risk engine (done)
+
+- [x] Volatility forecasts: EWMA, GARCH, GJR, HAR, LightGBM and their combination (D55 to D61)
+- [x] VaR and Expected Shortfall with backtests (D62, D63)
+- [ ] Results charts (D64)
+
+### Stages 3 to 7
+
+Green score, strategy backtest, local dashboard, news and legal tracker, deployment. Each is planned in detail when it starts.
+
+## 4. Open Questions
+
+- How much the greenwashing flag should lower the score. Decide once real data shows how many companies get flagged.
+- Data licences for a public site: yfinance prices, newer Net Zero Tracker data, and TPI data.
+- Mapping UK ETS sites and ASA brand names to their listed parent companies.
+- A free or cheap source of prices for delisted UK companies, to reduce survivorship bias in early backtest years (D50).
+- A look-through green score for investment funds (weighted average of their holdings' scores, with coverage shown), as a later stage.
+- Detailed plans for stages 2 to 7, made as each stage starts.
