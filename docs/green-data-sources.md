@@ -101,6 +101,11 @@ First SBTi publication dates in the sample run from 2019 (Tesco, AstraZeneca, Vo
   "Royal Dutch Shell"; "Rio Tinto Citricos" in SBTi is unrelated).
 - Net Zero Tracker's current scope ("the world's largest 2,000 publicly listed companies by annual
   revenue", per its data explorer) means the legacy snapshot is a fair guide to current coverage.
+- The target file keeps only each company's latest target, re-dated when it is updated: Croda's
+  commitment is from July 2019 but its targets are dated September 2025, Diageo's 2020 commitment has
+  2025 targets, and Greggs, Mondi and SEGRO have target rows with no commitment row. So past status is
+  recorded from each annual report during hand collection (`sbti_near_term`, `sbti_net_zero`,
+  `sbti_page` in `reports.csv`), and the current file is the cross-check for the latest year (D74).
 
 ### Open points for the score plan
 
@@ -149,6 +154,12 @@ English sites to prosecute, which is why the input is labelled a UK enforcement 
   18 September 2026). Each row is one charge, so counts are charges, not cases.
 - Names were matched with patterns that also catch UK operating subsidiaries (for example
   `united utilities`, `tesco`, `shell (uk|...)`), and each match was read to rule out unrelated names.
+  Case and suffixes vary ("UNITED UTILITIES WATER LIMITED", "United Utilities Water Ltd"), and similar
+  names belong to unrelated firms ("Weir Waste Services Ltd", "Minor, Weir & Willis Limited"), so
+  `ea_defendants.csv` lists each defendant name exactly (D74).
+- The undertakings page now lists only those accepted from 26 July 2024 (132 entries, free text); of the
+  sample, only United Utilities appears (EU947, EU1122). Earlier lists are no longer on gov.uk, so the
+  sample's undertakings are entered by hand in `ea_undertakings.csv` with a source for each (D74).
 
 ### Open points for the score plan
 
