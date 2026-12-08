@@ -9,9 +9,11 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 
 - **Plan first, code second.** For any new piece of work, explain the plan in plain language
   and wait for agreement before giving code. Use plan mode for new work.
-- **The User writes the code.** Do not edit `.py`, `.ipynb`, `.sql` or `.csv` files yourself.
-  Explain what to change and why, then give the code in chat for the User to type. Reading
-  files, running read-only commands and checking outputs is fine.
+- **The User writes the code.** Do not edit `.py`, `.ipynb`, `.sql` or `.csv` files yourself,
+  except the collection files in `references/green/`: Claude adds the drafted rows there, and
+  the User checks every figure against its page before committing (the `minutes` column in
+  `collection_log.csv` stays the User's). Explain what to change and why, then give the code in
+  chat for the User to type. Reading files, running read-only commands and checking outputs is fine.
 - **You may edit docs directly** (README.md, docs/decisions.md, CLAUDE.md), after showing
   the change.
 - **Explanation before code.** Plain language; explain any jargon. Make the reasoning behind
