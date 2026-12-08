@@ -1,0 +1,14 @@
+defendant,company_id,source
+UNITED UTILITIES WATER PLC,united-utilities,Companies House 02366678 (United Utilities Water PLC 2001 to 2014); PSC chain United Utilities North West Ltd > United Utilities PLC > United Utilities Group PLC
+UNITED UTILITIES WATER LIMITED,united-utilities,Companies House 02366678 (renamed from PLC in Nov 2014); PSC chain United Utilities North West Ltd > United Utilities PLC > United Utilities Group PLC
+United Utilities Water Ltd,united-utilities,Companies House 02366678; PSC chain United Utilities North West Ltd > United Utilities PLC > United Utilities Group PLC
+UNITED UTILITIES UTILITY SOLUTIONS (INDUSTRIAL) LT,united-utilities,Companies House 04204293 (EA file cuts the name short); PSC chain United Utilities PLC > United Utilities Group PLC
+TESCO STORES LTD,tesco,Companies House 00519500; PSC chain Tesco Holdings Ltd > Tesco PLC
+Tesco Stores Ltd,tesco,Companies House 00519500; PSC chain Tesco Holdings Ltd > Tesco PLC
+SHELL UK LIMITED,shell,Companies House 00140141 (Shell U.K. Limited); PSC chain Shell Holdings (U.K.) Ltd > The Shell Petroleum Company Ltd > Shell Group Holding Ltd
+SHELL UK OIL PRODUCTS LIMITED,shell,Companies House 03625633 (Shell U.K. Oil Products Limited); PSC chain Shell Holdings (U.K.) Ltd > The Shell Petroleum Company Ltd > Shell Group Holding Ltd
+CRODA EUROPE LIMITED,croda-international,Companies House 00064647 (Croda Europe Limited 2008 to 2012; now Croda CE Limited); PSC chain Croda Europe Ltd (00167236) > Croda Investments No 3 Ltd > Croda International Plc
+CRODA RESINS LIMITED,croda-international,Companies House 00391355; PSC Croda International Plc
+WHITBREAD PLC,whitbread,Listed company itself
+VODAFONE LIMITED,vodafone-group,Companies House 01471587; Vodafone Group subsidiary at the 2005 conviction; PSC now Vodafonethree Holdings Ltd > Vodafone International Operations Ltd
+GREGGS PLC,greggs,Listed company itself
