@@ -63,10 +63,17 @@ chart, calm versus stressed days, is in `reports/figures/`.
 - **Daily prices** come from Yahoo Finance through
   [yfinance](https://github.com/ranaroussi/yfinance). Yahoo's data is for personal
   use, so prices are used for analysis only and never published or committed.
+- **Climate targets** come from the
+  [Science Based Targets initiative](https://sciencebasedtargets.org/) target dashboard,
+  used for non-commercial purposes with credit.
+- **Environmental enforcement** comes from Environment Agency prosecutions and
+  enforcement undertakings. Contains public sector information licensed under the
+  Open Government Licence v3.0.
 - **Corrections** are in `references/`, each checked against a company announcement
   or news report and linked to its source: ticker changes and renames
   (`ticker_changes.csv`), Wikipedia name variants (`name_aliases.csv`) and returns
-  distorted by corporate actions Yahoo did not adjust for (`excluded_returns.csv`).
+  distorted by corporate actions Yahoo did not adjust for (`excluded_returns.csv`),
+  and, in `references/green/`, name mappings and hand-collected green score inputs.
 
 Downloaded data stays in the local `data/` folder and the database, and is never
 committed.
@@ -105,6 +112,9 @@ Requires Python 3.14 (64-bit, from python.org) and a PostgreSQL database.
    (about 13 minutes).
 7. Redraw the results charts from the summary tables saved by 7.4 and 8.0 (seconds,
    no database queries): `python -m green_stock.plots`
+8. Download the green score's automatic inputs to `data/raw/` (seconds, no database):
+   `python -m green_stock.sbti` (weekly, to build a dated history) and
+   `python -m green_stock.enforcement` (after each quarterly Environment Agency update).
 
 ## Running the tests
 
@@ -117,10 +127,10 @@ only earlier returns. GitHub Actions runs them on every pull request and push to
 ```
 green_stock/       Python package: Wikipedia access, membership collection,
                    processing, prices, returns, features, volatility models,
-                   VaR/ES, charts and database helpers
+                   VaR/ES, charts, green score inputs and database helpers
 notebooks/         Data checks, model development and backtests, numbered in order
 references/        Verified corrections (renames, name variants, excluded
-                   returns), with sources
+                   returns) and green score inputs (green/), with sources
 sql/               Database schema for the processed and price tables
 tests/             Unit tests (pytest)
 reports/figures/   Results charts

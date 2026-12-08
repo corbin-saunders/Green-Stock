@@ -58,9 +58,10 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 
 - `green_stock/`: the package. `config.py`, `db.py`, `inputs.py`, `wikipedia.py`, `membership.py`,
   `processing.py`, `prices.py`, `returns.py`, `features.py`, `volatility.py`, `risk.py`,
-  `plots.py`.
+  `plots.py`, `sbti.py`, `enforcement.py`.
 - `notebooks/`: numbered pipeline steps, named `N.N-cs-description.ipynb`.
-- `sql/`: table definitions. `references/`: verified corrections. `reports/figures/`: charts.
+- `sql/`: table definitions. `references/`: verified corrections, and hand-collected green score
+  inputs in `references/green/`. `reports/figures/`: charts.
 - `tests/`: pytest unit tests, one file per package module.
 - `data/` (local only): `raw/`, `interim/` (forecasts and multipliers in
   `interim/forecasts/`, summary tables for charts in `interim/results/`), `external/`.
@@ -79,6 +80,9 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
    minutes to rebuild with `REBUILD = True`).
 7. `python -m green_stock.plots`: redraws the results charts from the tables 7.4 and 8.0
    save (seconds, no database).
+8. `python -m green_stock.sbti` (weekly, to build the dated history, D67) and
+   `python -m green_stock.enforcement` (after each quarterly EA update) download the green
+   score's automatic inputs to `data/raw/` (seconds, no database).
 
 ## Notebook format
 
@@ -99,6 +103,6 @@ in `docs/decisions.md`. Stage 3 (green score) has started: source selection rule
 fixed 25-company sample are set (D65). All four inputs have a source: emissions intensity (D66),
 climate targets (D67), controversies (D68) and green revenue (D69); evidence in
 `docs/green-data-sources.md`. The licence and FCA scope check is done (D70): the site stays free and
-non-commercial, with a review in July 2027. The green score rules are fixed (D71 to D73). Next:
-the automatic inputs, then hand collection. Neon is suspended until 1 January 2027 (transfer
+non-commercial, with a review in July 2027. The green score rules are fixed (D71 to D74), and the
+automatic inputs are built (SBTi and EA modules). Next: hand collection for the 25-company sample. Neon is suspended until 1 January 2027 (transfer
 limit), so no database work until then.
