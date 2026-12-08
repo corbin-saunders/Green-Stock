@@ -33,7 +33,8 @@ def collected():
     segments = pd.DataFrame({"company_id": ["a", "a"],
                              "fy_end": pd.to_datetime(["2024-12-31"] * 2),
                              "segment": ["X", "Y"], "revenue_m": [60.0, 40.5],
-                             "page": ["55", "55"]})
+                             "taxonomy_activity": ["4.1", None], "page": ["55", "55"],
+                             "reconciling": [None, None]})
     fx = pd.DataFrame({"year": [2024], "currency": ["USD"], "gbp_per_unit": [0.78],
                        "source": ["ECB"]})
     return {"companies": companies, "reports": reports, "segments": segments, "fx": fx}
@@ -64,6 +65,11 @@ CASES = [
     (set_value("reports", "sbti_near_term", "2C"),
      "reports: sbti_near_term not one of none, WB2C, 1.5C"),
     (set_value("segments", "segment", "X", row=1), "segments: duplicate rows"),
+        (set_value("segments", "taxonomy_activity", "4.29"),
+     "segments: Taxonomy activities 4.26 to 4.31 do not count"),
+    (set_value("segments", "reconciling", "no"), "segments: reconciling must be yes or blank"),
+    (set_value("segments", "reconciling", "yes"),
+     "segments: a reconciling row has a Taxonomy activity"),
 ]
 
 
@@ -72,6 +78,18 @@ def test_each_rule_catches_a_bad_row(change, message):
     tables = collected()
     change(tables)
     assert message in check_collected(**tables)
+
+
+def test_reconciling_rows_may_be_negative():
+    tables = collected()
+    extra = pd.DataFrame({"company_id": ["a", "a"], "fy_end": pd.to_datetime(["2024-12-31"] * 2),
+                          "segment": ["Z", "Share of joint ventures"], "revenue_m": [20.0, -20.0],
+                          "taxonomy_activity": [None, None], "page": ["55", "55"],
+                          "reconciling": [None, "yes"]})
+    tables["segments"] = pd.concat([tables["segments"], extra], ignore_index=True)
+    assert check_collected(**tables) == []
+    tables["segments"].loc[3, "reconciling"] = None
+    assert "a revenue or emissions figure is negative" in check_collected(**tables)
 
 
 def test_blank_emissions_are_allowed():

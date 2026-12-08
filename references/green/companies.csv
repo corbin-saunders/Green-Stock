@@ -1,3 +1,8 @@
 company_id,name,largest_segment,nace_code,document,page
 tesco,Tesco PLC,UK & ROI,G47.11,Tesco PLC Annual Report and Financial Statements 2025 (NSM NI-000119835),148
 shell,Shell plc,Marketing,G47.30,Shell plc Annual Report and Accounts 2024 (NSM NI-000115881),268
+rio-tinto,Rio Tinto plc,Iron Ore,B07.10,Rio Tinto plc Annual Report 2024 (NSM NI-000113161),167
+astrazeneca,AstraZeneca PLC,Biopharmaceuticals (one reportable segment),C21.20,AstraZeneca PLC Annual Report and Form 20-F Information 2024 (NSM NI-000113034),166
+bae-systems,BAE Systems plc,Electronic Systems,C26.51,BAE Systems plc Annual Report 2024 (NSM NI-000113937),154
+sse,SSE plc,SSE Business Energy,D35.14,SSE plc Annual Report 2025 (NSM NI-000122515),180
+barclays,Barclays PLC,Barclays Investment Bank,K64.19,Barclays PLC Annual Report 2024 (NSM NI-000112728),453

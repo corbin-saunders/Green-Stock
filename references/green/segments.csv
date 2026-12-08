@@ -1,4 +1,4 @@
-company_id,fy_end,segment,revenue_m,taxonomy_activity,page,notes
+company_id,fy_end,segment,revenue_m,taxonomy_activity,page,notes,reconciling
 tesco,2025-02-22,UK & ROI,65583,,148,
 tesco,2025-02-22,Central Europe,4333,,148,
 shell,2024-12-31,Integrated Gas,37290,,269,
@@ -7,3 +7,32 @@ shell,2024-12-31,Marketing,120089,,269,
 shell,2024-12-31,Chemicals and Products,90918,,269,
 shell,2024-12-31,Renewables and Energy Solutions,29366,,269,"Main activity is marketing and trading of power and gas; renewable generation is a smaller part"
 shell,2024-12-31,Corporate,43,,269,
+rio-tinto,2024-12-31,Iron Ore,29339,,167,,
+rio-tinto,2024-12-31,Aluminium,13650,3.8,167,,
+rio-tinto,2024-12-31,Copper,9275,,167,,
+rio-tinto,2024-12-31,Minerals,5531,,167,,
+rio-tinto,2024-12-31,Other operations,120,,167,,yes
+rio-tinto,2024-12-31,Inter-segment transactions,-209,,167,,yes
+rio-tinto,2024-12-31,Share of equity accounted units,-4048,,167,,yes
+astrazeneca,2024-12-31,Biopharmaceuticals,54073,,166,One reportable segment,
+bae-systems,2024-12-31,Electronic Systems,6988,,154,Revenue from external customers,
+bae-systems,2024-12-31,Platforms & Services,4288,,154,,
+bae-systems,2024-12-31,Air,6840,,154,,
+bae-systems,2024-12-31,Maritime,5915,,154,,
+bae-systems,2024-12-31,Cyber & Intelligence,2271,,154,,
+bae-systems,2024-12-31,HQ,10,,154,,
+sse,2025-03-31,SSEN Transmission,807.0,4.9,180,Reported revenue column,
+sse,2025-03-31,SSEN Distribution,1513.6,4.9,180,,
+sse,2025-03-31,SSE Renewables,354.9,4.3,180,Mainly wind; most output is sold to SSE Energy Markets inside the group,
+sse,2025-03-31,SSE Thermal,633.0,,180,Gas-fired generation (4.29) excluded under D77,
+sse,2025-03-31,Gas storage,17.6,,180,,
+sse,2025-03-31,SSE Business Energy,2692.4,,180,,
+sse,2025-03-31,SSE Airtricity,1909.1,,180,,
+sse,2025-03-31,SSE Energy Markets,1995.4,,180,,
+sse,2025-03-31,Corporate unallocated,208.9,,180,,
+barclays,2024-12-31,Barclays UK,8274,,453,,
+barclays,2024-12-31,Barclays UK Corporate Bank,1780,,453,,
+barclays,2024-12-31,Barclays Private Bank & Wealth Management,1309,,453,,
+barclays,2024-12-31,Barclays Investment Bank,11805,,453,,
+barclays,2024-12-31,Barclays US Consumer Bank,3326,,453,,
+barclays,2024-12-31,Head Office,294,,453,,

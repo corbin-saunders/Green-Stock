@@ -19,6 +19,9 @@ NEAR_TERM_VALUES = {"none", "WB2C", "1.5C"}
 NET_ZERO_VALUES = {"yes", "no"}
 SEGMENT_TOLERANCE = 0.02
 
+# Gas and nuclear activities added by Delegated Regulation 2022/1214 do not count (D77).
+EXCLUDED_ACTIVITIES = {"4.26", "4.27", "4.28", "4.29", "4.30", "4.31"}
+
 
 def sector_group(nace_code):
     matches = [(len(prefix), group) for group, prefixes in SECTOR_GROUPS.items()
@@ -34,7 +37,7 @@ def fx_year(fy_end):
 
 def load_collected(folder=GREEN_REFS):
     text = {"page": "string", "revenue_page": "string", "emissions_page": "string",
-            "sbti_page": "string", "taxonomy_activity": "string"}
+            "sbti_page": "string", "taxonomy_activity": "string", "reconciling": "string"}
     return {
         "companies": pd.read_csv(folder / "companies.csv", dtype=text),
         "reports": pd.read_csv(folder / "reports.csv", dtype=text,
@@ -74,8 +77,16 @@ def check_collected(companies, reports, segments, fx):
     if not set(reports["company_id"]) <= set(companies["company_id"]):
         problems.append("reports: a company is missing from companies")
 
+    reconciling = segments["reconciling"] == "yes"
+    if not (reconciling | segments["reconciling"].isna()).all():
+        problems.append("segments: reconciling must be yes or blank")
+    if (reconciling & segments["taxonomy_activity"].notna()).any():
+        problems.append("segments: a reconciling row has a Taxonomy activity")
+    if segments["taxonomy_activity"].isin(EXCLUDED_ACTIVITIES).any():
+        problems.append("segments: Taxonomy activities 4.26 to 4.31 do not count")
+
     figures = pd.concat([reports[["revenue_m", "scope1_t", "scope2_location_t"]].stack(),
-                         segments["revenue_m"]])
+                         segments.loc[~reconciling, "revenue_m"]])
     if (figures < 0).any():
         problems.append("a revenue or emissions figure is negative")
     if reports["revenue_m"].isna().any():
