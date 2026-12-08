@@ -14,7 +14,7 @@
    - [Deployment](#deployment) (D21)
    - [Backtest](#backtest) (D22 to D25)
    - [News and legal tracker](#news-and-legal-tracker) (D26 to D29)
-   - [Planning](#planning) (D30 to D70)
+   - [Planning](#planning) (D30 to D73)
 3. [Build Plan](#3-build-plan)
    - [Stage 1: Data foundation](#stage-1-data-foundation-done)
    - [Stage 2: Risk engine](#stage-2-risk-engine-done)
@@ -25,7 +25,7 @@
 
 A screener that ranks companies within each sector by forecast risk and a transparent green score, built as a portfolio project. This file records every decision made so far, with the reason for it, and the questions still open. It is kept up to date as the project goes on.
 
-**Status:** 7 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Results charts drawn by green\_stock/plots.py from summary tables the notebooks save, three of them in the README (D64); Stage 2 is complete. Stage 3 (green score) started with the research: the rules for choosing environmental data sources and a fixed 25-company sample are set before any source is checked (D65). Emissions intensity is decided: no structured source passes, so reported Scope 1 and 2 emissions will be collected by hand from annual reports and divided by revenue, with the evidence in docs/green-data-sources.md (D66). Climate targets are decided: SBTi validation status only, dated by publication (D67). Controversies are decided: UK environmental enforcement records (Environment Agency prosecutions and enforcement undertakings), with ASA and CMA kept for the greenwashing flag (D68). Green revenue is decided: the share of segment revenue from EU Taxonomy-eligible activities, classified by hand (D69). All four inputs now have a source. The licence and FCA scope check is done: the public site stays free and non-commercial, labelled as a portfolio demonstration, with a review in July 2027 before the ESG ratings authorisation window (D70). Next: plan the green score.
+**Status:** 8 Dec 2026. Data foundation and volatility forecasting done and merged to main (PRs #2 to #7). Membership: 553 companies, 771 periods (D47, D49). Prices: 1.1 million cleaned daily prices for 407 companies plus both indices; membership coverage rises from 67–77% in the earliest years to over 97% in 2026, reported as survivorship bias (D50 to D53). Daily returns built by one shared function (D54). Volatility: EWMA, GARCH, GJR, HAR and pooled LightGBM forecast next-day variance for all FTSE 350 members from 2019; the equal-weight GJR + LightGBM average is the only model in the 90% Model Confidence Set and becomes the VaR model (D55 to D61). README updated with results. VaR and ES merged (PR #8): combined forecast with a Student-t multiplier, 0.93% 99% breach rate, 88% of companies pass Kupiec, against 14% for RiskMetrics (D62, D63). Repo made public with README results. Results charts drawn by green\_stock/plots.py from summary tables the notebooks save, three of them in the README (D64); Stage 2 is complete. Stage 3 (green score) started with the research: the rules for choosing environmental data sources and a fixed 25-company sample are set before any source is checked (D65). Emissions intensity is decided: no structured source passes, so reported Scope 1 and 2 emissions will be collected by hand from annual reports and divided by revenue, with the evidence in docs/green-data-sources.md (D66). Climate targets are decided: SBTi validation status only, dated by publication (D67). Controversies are decided: UK environmental enforcement records (Environment Agency prosecutions and enforcement undertakings), with ASA and CMA kept for the greenwashing flag (D68). Green revenue is decided: the share of segment revenue from EU Taxonomy-eligible activities, classified by hand (D69). All four inputs now have a source. The licence and FCA scope check is done: the public site stays free and non-commercial, labelled as a portfolio demonstration, with a review in July 2027 before the ESG ratings authorisation window (D70). The green score is planned and its rules are fixed before any data is collected: hand-collected inputs for the 25-company sample from reports published 2018 to 2025, with hand-assigned NACE sectors (D71); four fixed 0 to 100 sub-scores used point-in-time (D72); and an equal-weight total shown as a sector rank and an A to E rating (D73). Neon's free transfer allowance ran out on 7 Dec and resets on 1 Jan, so database work waits until then. Next: the automatic inputs (SBTi and Environment Agency).
 
 ## 2. Key Decisions
 
@@ -333,6 +333,31 @@ No free structured source exists: LSEG/FTSE Russell Green Revenues and S&P Truco
 
 The ESG ratings regime (SI 2025/1349, FCA PS26/22) applies from 29 June 2028, so nothing restricts the project before then. Under the FCA's guidance (PERG 19.4.3) single figures such as emissions intensity, green revenue share or SBTi status are data products, but the combined green score with sector ranks and rating bands (D16) is probably an ESG rating. Because it rates listed shares, it is also probably "likely to influence" investment decisions (PERG 19.4.10). No exclusion clearly applies. The journalist, academic and charity exclusion (article 63Z1) does not cover a private individual, and the private-use exclusion (63Z) needs a contract. So the deciding test is whether the site is run "by way of business" (PERG 2.3.3G). That test weighs continuity, a commercial element, scale, and how the activity compares with the person's other activities. Weekly updates count as continuity, but a free personal project with no income, at small scale, points to out of scope. To keep it that way, the site stays free, with no ads, paid tier, donations or sponsorship, and it is described as a portfolio demonstration of a method, not for investment decisions, with a short terms-of-use note saying so. The source licences point the same way. SBTi allows non-commercial use only (D67), while the NSM filer licence, OGL (Environment Agency), CC BY 4.0 (Climate TRACE) and EU reuse terms all allow a free public score with credit. The site credits every source on an about page. The FCA position is reviewed in July 2027, before the authorisation window for small firms (30 July to 31 August 2027). At that review there are three options: keep the site as it is, drop the public bands and ranks so only input figures are shown, or seek advice. This is a reading of the legislation and guidance, not legal advice. Evidence in docs/green-data-sources.md.
 
+**D71. Green score coverage: hand-collected inputs for the 25-company sample from reports published 2018 to 2025, with hand-assigned NACE sectors**
+
+Emissions (D66) and green revenue (D69) need collecting by hand, at roughly 10 to 15 minutes per company-year, so the first collection covers the fixed 25-company sample (D65) rather than the FTSE 100. It runs from annual reports published in 2018, so the first test month (January 2019) has an input, to 2025: about 200 company-years. The latest year is collected first for all 25. The first 10 company-years are timed, and that measured time, not the results, decides whether to extend to the FTSE 100. Climate targets (D67) and enforcement records (D68) are automatic and cover all companies. Revenue is entered by hand from the same report as the emissions for every year, which refines D66, and ifrs-full:Revenue on filings.xbrl.org is kept as an automatic cross-check from 2021. Each company's sector is the EU NACE section of its largest segment, assigned by hand with a source and grouped into about 6 to 8 broad sectors. Companies House SIC codes were rejected because listed parents are often filed as head offices (Diageo and Shell are both 70100), and ICB belongs to FTSE Russell. NACE is also the code system the EU Taxonomy uses, so sectors and green revenue line up. Collected rows live in references/green/ with a document and page for each. The NSM filer licence allows them to be published, which makes the score reproducible.
+
+**D72. Green sub-scores: four inputs, each scored 0 to 100 on fixed rules, using only data published before each month starts**
+
+Scores are calculated on the first day of each month from January 2019. An input counts only if it was published strictly before that day: annual reports from their NSM submission date, SBTi targets from date_published, EA records from their action date (D22). Fixed rules, rather than ranks, let a whole sector score badly.
+- **Emissions intensity:** Scope 1 plus location-based Scope 2 in tCO2e, divided by revenue in £m. It scores 100 at 10 t/£m or less and 0 at 1,000 or more, in a straight line on a log scale between. Location-based Scope 2 is used because SECR reports it consistently, and market-based figures can be lowered by buying certificates. Non-sterling revenue is converted at the Bank of England annual average rate.
+- **Climate targets:**
+  - no validated target, including commitments: 0
+  - near-term well-below 2°C: 50
+  - near-term 1.5°C: 75
+  - 1.5°C plus a validated net zero target: 100
+- **Controversies:** 100 minus 25 for each Environment Agency conviction case or enforcement undertaking in the previous 3 years, with a floor of 0. A case is one defendant on one action date, because the EA file lists each charge separately.
+- **Green revenue:** the Taxonomy-eligible share of revenue times 100.
+
+**D73. Green total, sector rank and absolute rating**
+
+The total is the equal-weight mean of the sub-scores available. A company needs at least 3 of the 4, or it gets no score that month. Equal weights are the most transparent choice (D14), and no evidence was found for any other weighting. The sector rank is the total's percentile within its sector group (D71), with no rank for a group of fewer than 3 scored companies. The absolute rating bands the total: A 80 or more, B 60 to 80, C 40 to 60, D 20 to 40, E below 20. Known limitations, shown on the dashboard:
+- Banks' own emissions are small next to what they finance, so the absolute rating flatters them, and the sector rank is the fair view.
+- Biogenic CO2, such as Drax's biomass, is outside Scope 1 under the GHG Protocol.
+- Enforcement covers England only (D68).
+
+The greenwashing flag (D17) is planned separately once the score works.
+
 ## 3. Build Plan
 
 Seven stages, each usable on its own: data foundation, risk engine, green score, strategy backtest, local dashboard, news and legal tracker, then deployment.
@@ -357,7 +382,11 @@ Done when there is a clean table of daily returns for every company that has bee
 - [x] Source selection rules and company sample (D65)
 - [x] Data sources for emissions intensity, climate targets, controversies and green revenue (D15, D66 to D69)
 - [x] Licence and FCA scope check (D21, D70)
-- [ ] Green score plan
+- [x] Green score plan (D71 to D73)
+- [ ] Automatic inputs: SBTi targets and Environment Agency enforcement
+- [ ] Hand collection for the 25-company sample, 2018 to 2025
+- [ ] Score calculation, tests and notebooks 9.0 and 9.1
+- [ ] Greenwashing flag (D17)
 
 ### Stages 4 to 7
 

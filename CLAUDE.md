@@ -99,4 +99,6 @@ in `docs/decisions.md`. Stage 3 (green score) has started: source selection rule
 fixed 25-company sample are set (D65). All four inputs have a source: emissions intensity (D66),
 climate targets (D67), controversies (D68) and green revenue (D69); evidence in
 `docs/green-data-sources.md`. The licence and FCA scope check is done (D70): the site stays free and
-non-commercial, with a review in July 2027. Next: plan the green score.
+non-commercial, with a review in July 2027. The green score rules are fixed (D71 to D73). Next:
+the automatic inputs, then hand collection. Neon is suspended until 1 January 2027 (transfer
+limit), so no database work until then.
