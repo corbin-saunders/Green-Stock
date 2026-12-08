@@ -61,12 +61,17 @@ power station alone.
   ([SI 2013/1970](https://www.legislation.gov.uk/uksi/2013/1970/made/data.html)), extended by SECR
   from April 2019 ([guidance](https://assets.publishing.service.gov.uk/media/67161e8696def6d27a4c9ab3/environmental-reporting-guidance-secr-march-2019.pdf)).
 
+- Exchange rates: the Bank of England database is under the Open Government Licence, but its
+  [legal page](https://www.bankofengland.co.uk/legal) excludes selected exchange-rate series licensed
+  from third parties, and its spot-rate notes say LSEG content may not be republished without LSEG's
+  consent. The ECB's [reuse terms](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html)
+  allow free reuse with the ECB cited as the source, and require any change, such as an average
+  computed from daily rates, to be stated. So ECB euro reference rates are used (D75).
+
 ### Open points for the score plan
 
-- Location-based or market-based Scope 2.
-- One currency for intensities (Shell reports in USD).
-- A denominator for banks and insurers, whose own Scope 1 and 2 emissions are small next to the
-  emissions they finance.
+All settled: location-based Scope 2 (D72); GBP at ECB annual average rates (D75); revenue as "Total
+income" for banks and insurers, with the bank limitation shown on the dashboard (D73, D75).
 - Companies not incorporated in the UK, which may not have to report.
 - How much to collect by hand (FTSE 100 from 2015 is about 1,100 company-years), fixed before any
   collection starts.
@@ -199,10 +204,9 @@ Greggs, Ceres Power) are classified as a whole.
 
 ### Open points for the score plan
 
-- Fix one version of the EU Taxonomy activity list (it was amended in 2025 and 2026) before any
-  classification starts.
-- How to treat a segment that mixes eligible and other activities.
-- Whether to count the climate objectives only, or all six environmental objectives.
+- Settled in D75: the activity list is Annex I (climate change mitigation) of Delegated Regulation
+  2021/2139, as consolidated on 1 December 2026, with a saved copy; mixed segments count all or
+  nothing by main activity (D69); adaptation and the other four objectives are left out.
 - Where a company reports Taxonomy alignment, keep it as a cross-check, not an input.
 
 ## 5. Licences and FCA scope
