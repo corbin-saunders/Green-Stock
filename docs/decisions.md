@@ -467,5 +467,6 @@ Strategy backtest, local dashboard, news and legal tracker, deployment. Each is 
 - Review the FCA ESG ratings position in July 2027, before the small-firm authorisation window (D70).
 - Mapping regulator records for operating subsidiaries and brands (Environment Agency, SEPA, ASA, UK ETS) to their listed parent companies.
 - A free or cheap source of prices for delisted UK companies, to reduce survivorship bias in early backtest years (D50).
+- Wider green score coverage (FTSE 350) through automated drafting with sampled verification. Revisit once the sample is done, using the timed minutes and the verified rows as a test set; it would need its own rules, fixed before any results (D71, D75).
 - A look-through green score for investment funds (weighted average of their holdings' scores, with coverage shown), as a later stage.
 - Detailed plans for stages 3 to 7, made as each stage starts.
