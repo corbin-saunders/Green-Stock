@@ -89,8 +89,6 @@ def check_collected(companies, reports, segments, fx):
                          segments.loc[~reconciling, "revenue_m"]])
     if (figures < 0).any():
         problems.append("a revenue or emissions figure is negative")
-    if reports["revenue_m"].isna().any():
-        problems.append("reports: revenue is missing")
 
     lag = reports["published"] - reports["fy_end"]
     if ((lag <= pd.Timedelta(0)) | (reports["published"] > reports["fy_end"]
@@ -104,8 +102,11 @@ def check_collected(companies, reports, segments, fx):
 
     totals = segments.groupby(key)["revenue_m"].sum()
     joined = reports.set_index(key)["revenue_m"].to_frame("revenue").join(totals.rename("segments"))
-    if joined["segments"].isna().any():
+    has_revenue = joined["revenue"].notna()
+    if (has_revenue & joined["segments"].isna()).any():
         problems.append("reports: a company-year has no segments")
+    if (~has_revenue & joined["segments"].notna()).any():
+        problems.append("segments: a company-year without revenue has segments")
     if ((joined["segments"] - joined["revenue"]).abs() > SEGMENT_TOLERANCE * joined["revenue"]).any():
         problems.append("segments: do not sum to within 2% of revenue")
     if not segments.set_index(key).index.isin(joined.index).all():

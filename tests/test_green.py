@@ -96,3 +96,16 @@ def test_blank_emissions_are_allowed():
     tables = collected()
     tables["reports"][["scope1_t", "scope2_location_t", "emissions_page"]] = None
     assert check_collected(**tables) == []
+
+
+def test_blank_revenue_without_segments_is_allowed():
+    tables = collected()
+    tables["reports"]["revenue_m"] = None
+    tables["segments"] = tables["segments"].iloc[0:0]
+    assert check_collected(**tables) == []
+
+
+def test_segments_need_revenue():
+    tables = collected()
+    tables["reports"]["revenue_m"] = None
+    assert "segments: a company-year without revenue has segments" in check_collected(**tables)
