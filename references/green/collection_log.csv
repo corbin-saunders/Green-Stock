@@ -1,8 +1,43 @@
 company_id,fy_end,minutes,date,method
+tesco,2018-02-24,,,draft and verify
+tesco,2019-02-23,,,draft and verify
+tesco,2020-02-29,,,draft and verify
+tesco,2021-02-27,,,draft and verify
+tesco,2022-02-26,,,draft and verify
+tesco,2023-02-25,,,draft and verify
+tesco,2024-02-24,,,draft and verify
 tesco,2025-02-22,5,2026-12-08,draft and verify (minutes estimated)
+shell,2017-12-31,,,draft and verify
+shell,2018-12-31,,,draft and verify
+shell,2019-12-31,,,draft and verify
+shell,2020-12-31,,,draft and verify
+shell,2021-12-31,,,draft and verify
+shell,2022-12-31,,,draft and verify
+shell,2023-12-31,,,draft and verify
 shell,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
+rio-tinto,2017-12-31,,,draft and verify
+rio-tinto,2018-12-31,,,draft and verify
+rio-tinto,2019-12-31,,,draft and verify
+rio-tinto,2020-12-31,,,draft and verify
+rio-tinto,2021-12-31,,,draft and verify
+rio-tinto,2022-12-31,,,draft and verify
+rio-tinto,2023-12-31,,,draft and verify
 rio-tinto,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
+astrazeneca,2017-12-31,,,draft and verify
+astrazeneca,2018-12-31,,,draft and verify
+astrazeneca,2019-12-31,,,draft and verify
+astrazeneca,2020-12-31,,,draft and verify
+astrazeneca,2021-12-31,,,draft and verify
+astrazeneca,2022-12-31,,,draft and verify
+astrazeneca,2023-12-31,,,draft and verify
 astrazeneca,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
+bae-systems,2017-12-31,,,draft and verify
+bae-systems,2018-12-31,,,draft and verify
+bae-systems,2019-12-31,,,draft and verify
+bae-systems,2020-12-31,,,draft and verify
+bae-systems,2021-12-31,,,draft and verify
+bae-systems,2022-12-31,,,draft and verify
+bae-systems,2023-12-31,,,draft and verify
 bae-systems,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
 sse,2025-03-31,5,2026-12-08,draft and verify (minutes estimated)
 barclays,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
@@ -24,33 +59,3 @@ greggs,2024-12-28,5,2026-12-08,draft and verify (minutes estimated)
 ceres,2024-12-31,5,2026-12-08,draft and verify (minutes estimated)
 sage,2025-09-30,5,2026-12-08,draft and verify (minutes estimated)
 easyjet,2025-09-30,5,2026-12-08,draft and verify (minutes estimated)
-tesco,2018-02-24,,,draft and verify
-tesco,2019-02-23,,,draft and verify
-tesco,2020-02-29,,,draft and verify
-tesco,2021-02-27,,,draft and verify
-tesco,2022-02-26,,,draft and verify
-tesco,2023-02-25,,,draft and verify
-tesco,2024-02-24,,,draft and verify
-shell,2017-12-31,,,draft and verify
-shell,2018-12-31,,,draft and verify
-shell,2019-12-31,,,draft and verify
-shell,2020-12-31,,,draft and verify
-shell,2021-12-31,,,draft and verify
-shell,2022-12-31,,,draft and verify
-shell,2023-12-31,,,draft and verify
-rio-tinto,2017-12-31,,,draft and verify
-rio-tinto,2018-12-31,,,draft and verify
-rio-tinto,2019-12-31,,,draft and verify
-rio-tinto,2020-12-31,,,draft and verify
-rio-tinto,2021-12-31,,,draft and verify
-rio-tinto,2022-12-31,,,draft and verify
-rio-tinto,2023-12-31,,,draft and verify
-astrazeneca,2017-12-31,,,draft and verify
-astrazeneca,2018-12-31,,,draft and verify
-astrazeneca,2019-12-31,,,draft and verify
-astrazeneca,2020-12-31,,,draft and verify
-astrazeneca,2021-12-31,,,draft and verify
-astrazeneca,2022-12-31,,,draft and verify
-astrazeneca,2023-12-31,,,draft and verify
-bae-systems,2022-12-31,,,draft and verify
-bae-systems,2023-12-31,,,draft and verify
