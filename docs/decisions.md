@@ -452,6 +452,7 @@ D17 sets two signals. These rules are fixed before any claim, ruling or case is 
   - **What counts as an offset claim:** the report says that the company, an operation, or a product or service it sells is carbon neutral, climate neutral, net zero (achieved, not a target) or carbon negative, relying at least partly on carbon credits or offsets. It also counts if the report says the company buys or retires credits or offsets to compensate its own emissions.
     - Products sold as carbon neutral count when the company buys the credits itself, even if customers opt in, as with Shell's carbon-neutral driving.
     - The report itself must say the claim uses offsets or credits. A claim to be carbon neutral with no mention of how it was reached doesn't count, even if the standard behind it usually involves offsets (as with Diageo's 2021–2022 distilleries).
+    - The company's own offset projects count when the report says they offset its emissions, even without certified credits (as with JD Sports' tree planting in 2024).
   - **What doesn't count:** targets to neutralise residual emissions in future, offsets customers choose to buy, and renewable energy certificates.
     - **Printing notes:** a note that the printed report or its paper is climate neutral or carbon balanced is the printer's label, not a claim about the company's operations or products.
     - **Compliance credits:** credits surrendered because a law requires it, such as Australia's Safeguard Mechanism, are not a claim. Only voluntary credits count.
