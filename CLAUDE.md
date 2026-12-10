@@ -107,5 +107,5 @@ climate targets (D67), controversies (D68) and green revenue (D69); evidence in
 `docs/green-data-sources.md`. The licence and FCA scope check is done (D70): the site stays free and
 non-commercial, with a review in July 2027. The green score rules are fixed (D71 to D74), and the
 automatic inputs are built (SBTi and EA modules). Hand collection for the 25-company sample is done
-(194 company-years, latest year and back years). Next: the spot check of 10 random rows. Neon is suspended until 1 January 2027 (transfer
+(194 company-years, latest year and back years). Spot check done. Next: the green score calculation. Neon is suspended until 1 January 2027 (transfer
 limit), so no database work until then.
