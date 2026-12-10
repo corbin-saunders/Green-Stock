@@ -1,0 +1,8 @@
+company_id,fy_end,claim_type,what,page,notes
+shell,2019-12-31,neutral claim,product,72,Carbon-neutral driving in the Netherlands and the UK: Shell offsets customers' fuel emissions by buying carbon credits from nature-based projects (p72; also p9)
+shell,2020-12-31,neutral claim,product,105,"Carbon-neutral driving in seven countries, offsetting emissions from more than 1 billion litres of fuel by buying carbon credits (p73); a growing range of products with nature-based carbon credits, including UK home energy, LNG in Asia, bitumen and lubricants (p105)"
+shell,2021-12-31,offsets bought,company,100,Net carbon intensity table deducts 5.1 million tonnes CO2e of carbon credits (p100)
+shell,2022-12-31,offsets bought,company,97,Net carbon intensity table deducts 4.1 million tonnes CO2e of carbon credits (p97); offsets included in the carbon-neutral energy products offered to customers (p99)
+shell,2023-12-31,offsets bought,company,106,"Carbon credits associated with the sale of energy products and used to compensate for Shell Group emissions, including operational emissions (p106)"
+shell,2024-12-31,offsets bought,company,375,"Voluntary carbon credits retired, verified against recognised standards (p375); credits used to compensate Shell Group emissions, including operational emissions (p97)"
+rio-tinto,2022-12-31,offsets bought,product,65,"Retired 10,000 offsets for a trial carbon offset iron ore cargo with a steel producer in China (p65, footnote to the GHG table)"
