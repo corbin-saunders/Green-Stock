@@ -31,6 +31,10 @@ def load_prosecutions(path):
                                    "Date of Action": "date", "Fine": "fine"})
 
 
+def latest_saved_prosecutions():
+    return max(RAW_EA_DIR.glob("prosecutions_*.xlsx"))
+
+
 def prosecution_cases(charges, defendants):
     matched = charges.merge(defendants[["defendant", "company_id"]], on="defendant")
     cases = (matched.groupby(["company_id", "defendant", "date"], as_index=False)

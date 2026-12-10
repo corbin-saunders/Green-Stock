@@ -60,13 +60,14 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 
 - `green_stock/`: the package. `config.py`, `db.py`, `inputs.py`, `wikipedia.py`, `membership.py`,
   `processing.py`, `prices.py`, `returns.py`, `features.py`, `volatility.py`, `risk.py`,
-  `plots.py`, `sbti.py`, `enforcement.py`.
+  `plots.py`, `sbti.py`, `enforcement.py`, `green.py`.
 - `notebooks/`: numbered pipeline steps, named `N.N-cs-description.ipynb`.
 - `sql/`: table definitions. `references/`: verified corrections, and hand-collected green score
   inputs in `references/green/`. `reports/figures/`: charts.
 - `tests/`: pytest unit tests, one file per package module.
 - `data/` (local only): `raw/`, `interim/` (forecasts and multipliers in
-  `interim/forecasts/`, summary tables for charts in `interim/results/`), `external/`.
+  `interim/forecasts/`, summary tables for charts in `interim/results/`, green scores in
+  `interim/green/`), `external/`.
 
 ## Running the pipeline (in order)
 
@@ -85,6 +86,9 @@ project by Corbin Saunders. Every decision, with its reason, is in `docs/decisio
 8. `python -m green_stock.sbti` (weekly, to build the dated history, D67) and
    `python -m green_stock.enforcement` (after each quarterly EA update) download the green
    score's automatic inputs to `data/raw/` (seconds, no database).
+9. Notebook 9.0: green score. Checks the collected inputs, builds monthly scores from
+   January 2019, runs the D85 dating check and saves `interim/green/green_scores.parquet`
+   (seconds, no database).
 
 ## Notebook format
 
@@ -107,5 +111,6 @@ climate targets (D67), controversies (D68) and green revenue (D69); evidence in
 `docs/green-data-sources.md`. The licence and FCA scope check is done (D70): the site stays free and
 non-commercial, with a review in July 2027. The green score rules are fixed (D71 to D74), and the
 automatic inputs are built (SBTi and EA modules). Hand collection for the 25-company sample is done
-(194 company-years, latest year and back years). Spot check done. Next: the green score calculation. Neon is suspended until 1 January 2027 (transfer
+(194 company-years, latest year and back years). Spot check done. The green score is built
+(`green.py`, notebook 9.0, D87), and the D85 dating check passed. Next: the greenwashing flag (D17). Neon is suspended until 1 January 2027 (transfer
 limit), so no database work until then.
